@@ -1,0 +1,3828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>穿越者工程手记：从零重启工业革命</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. 设计变量与深蓝灰工程蓝图基调
+    ========================================================================= */
+    :root {
+      --bg-base: #0d1620;
+      --bg-surface: #13202e;
+      --bg-elevated: #192a3b;
+      --bg-inset: #091018;
+
+      --brass: #cfa45c;
+      --brass-bright: #e4be7a;
+      --brass-dim: rgba(207, 164, 92, 0.14);
+      --brass-border: rgba(207, 164, 92, 0.34);
+      --brass-border-strong: rgba(207, 164, 92, 0.65);
+
+      --text-primary: #e4edf5;
+      --text-secondary: #8ea3b8;
+      --text-dim: #5c7288;
+
+      --track-p: #68a4d8;
+      --track-p-dim: rgba(104, 164, 216, 0.14);
+      --track-c: #d89b48;
+      --track-c-dim: rgba(216, 155, 72, 0.14);
+      --track-b: #5ea88c;
+      --track-b-dim: rgba(94, 168, 140, 0.14);
+
+      --rust: #c95b4e;
+      --rust-dim: rgba(201, 91, 78, 0.16);
+      --rust-border: rgba(201, 91, 78, 0.56);
+
+      --line-subtle: rgba(142, 163, 184, 0.16);
+      --line-grid: rgba(104, 164, 216, 0.055);
+      --line-grid-major: rgba(104, 164, 216, 0.11);
+
+      --rail-w: 116px;
+      --content-pl: 28px;
+      --content-pr: 136px;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(var(--line-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-grid) 1px, transparent 1px),
+        linear-gradient(var(--line-grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-grid-major) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+      background-position: -1px -1px;
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: clip;
+      width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       2. 顶部粘性导航栏
+    ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(13, 22, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line-subtle);
+      width: 100%;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px var(--content-pr) 12px var(--content-pl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .doc-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brass);
+      background: var(--brass-dim);
+      border: 1px solid var(--brass-border);
+      padding: 3px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--brass);
+    }
+
+    .nav-breadcrumb {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .nav-breadcrumb.is-visible {
+      display: flex;
+    }
+
+    .nav-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: var(--brass-dim);
+      border: 1px solid var(--brass-border-strong);
+      color: var(--brass);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .nav-back-btn:hover {
+      background: var(--brass);
+      color: #0d1620;
+    }
+
+    .nav-progress {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--track-b);
+      box-shadow: 0 0 8px var(--track-b);
+    }
+
+    /* =========================================================================
+       3. 右侧常驻机械仪表边栏（.mech-rail：压力表 + 三齿轮精密咬合 + 章节游标）
+    ========================================================================= */
+    .mech-rail {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--rail-w);
+      z-index: 70;
+      background: linear-gradient(180deg, #101a24 0%, #0b121a 100%);
+      border-left: 1px solid var(--brass-border);
+      box-shadow: -4px 0 22px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 6px 14px;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .rail-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .rail-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      max-width: 100%;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .gauge-needle {
+      transform-origin: 50px 52px;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-needle.is-alarm {
+      animation: needleJitter 0.14s infinite alternate;
+    }
+
+    @keyframes needleJitter {
+      from { transform: rotate(70deg); }
+      to { transform: rotate(78deg); }
+    }
+
+    .btn-vent {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--brass);
+      background: var(--bg-surface);
+      border: 1px solid var(--brass-border);
+      padding: 4px 8px;
+      border-radius: 5px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .btn-vent:hover {
+      background: var(--brass);
+      color: #0d1620;
+    }
+
+    .gear-box {
+      position: relative;
+      width: 100%;
+      max-width: 92px;
+      height: 192px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid var(--line-subtle);
+      border-bottom: 1px solid var(--line-subtle);
+      padding: 6px 0;
+    }
+
+    .gear-box:hover .gear-svg {
+      filter: drop-shadow(0 0 6px rgba(207, 164, 92, 0.28));
+    }
+
+    .gear-svg {
+      width: 84px;
+      height: 180px;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .rpm-readout {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--brass);
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      padding: 3px 6px;
+      border-radius: 4px;
+      width: 100%;
+      max-width: 92px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .cursor-rail {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 0 4px;
+    }
+
+    .cursor-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      padding: 3px 5px;
+      border-radius: 4px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cursor-item:hover {
+      color: var(--text-primary);
+    }
+
+    .cursor-item.is-active {
+      color: var(--brass);
+      background: var(--brass-dim);
+      font-weight: 700;
+    }
+
+    .cursor-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      flex-shrink: 0;
+    }
+
+    .cursor-item.is-active .cursor-dot {
+      background: var(--brass);
+      box-shadow: 0 0 6px var(--brass);
+    }
+
+    /* =========================================================================
+       4. 主内容容器与通用组件
+    ========================================================================= */
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--content-pr) 64px var(--content-pl);
+      width: 100%;
+    }
+
+    section {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--brass);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      max-width: 780px;
+    }
+
+    .bp-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      min-width: 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 8px;
+      background: var(--brass);
+      color: #0d1620;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--brass-bright);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--brass-border);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--brass);
+      color: var(--brass);
+    }
+
+    /* =========================================================================
+       5. HERO 首屏与 FIG 01 动态蓝图（阻尼罗盘 + 真实地磁 + 蒸汽飞轮 + 蒸馏）
+    ========================================================================= */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      min-width: 0;
+    }
+
+    .hero-title {
+      font-size: clamp(1.85rem, 3.6vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.22;
+      margin: 12px 0 16px;
+      letter-spacing: -0.015em;
+      word-break: break-word;
+    }
+
+    .hero-title span {
+      color: var(--brass);
+    }
+
+    .hero-lead {
+      font-size: 14.8px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-blueprint-box {
+      position: relative;
+      background: linear-gradient(145deg, rgba(19, 32, 46, 0.94), rgba(9, 16, 24, 0.98));
+      border: 1px solid var(--brass-border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .bp-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .bp-fig-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .bp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-compass-mode {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--brass-dim);
+      border: 1px solid var(--brass-border-strong);
+      color: var(--brass);
+      transition: all 0.16s ease;
+    }
+
+    .btn-compass-mode:hover {
+      background: var(--brass);
+      color: #0d1620;
+    }
+
+    .btn-compass-mode.is-live {
+      background: var(--track-b-dim);
+      border-color: var(--track-b);
+      color: var(--track-b);
+    }
+
+    .hero-blueprint-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: none;
+    }
+
+    .compass-hit {
+      cursor: grab;
+    }
+
+    .compass-hit:active {
+      cursor: grabbing;
+    }
+
+    .bp-status-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(9, 16, 24, 0.82);
+      border: 1px solid var(--line-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bp-status-bar.is-warn {
+      border-color: var(--brass-border-strong);
+      color: var(--brass-bright);
+    }
+
+    .bp-status-bar.is-live {
+      border-color: rgba(94, 168, 140, 0.55);
+      color: var(--track-b);
+    }
+
+    .bp-science-note {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.55;
+      padding-left: 8px;
+      border-left: 2px solid var(--brass-border);
+    }
+
+    /* =========================================================================
+       6. 短剧套路劝退榜
+    ========================================================================= */
+    .debunk-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .debunk-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .debunk-card:hover {
+      border-color: var(--brass-border);
+    }
+
+    .debunk-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .debunk-title {
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .meta-tag.risk-high {
+      color: var(--rust);
+      border-color: var(--rust-border);
+      background: var(--rust-dim);
+    }
+
+    .debunk-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-inset);
+      padding: 4px;
+      border-radius: 7px;
+      border: 1px solid var(--line-subtle);
+    }
+
+    .debunk-tab {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 5px;
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+    }
+
+    .debunk-tab.is-active {
+      background: var(--bg-elevated);
+      color: var(--brass);
+      box-shadow: inset 0 0 0 1px var(--brass-border);
+    }
+
+    .debunk-body {
+      font-size: 13.5px;
+      line-height: 1.72;
+      color: #d2deea;
+      min-height: 82px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: rgba(9, 16, 24, 0.58);
+      border-left: 3px solid var(--brass);
+    }
+
+    .debunk-body.mode-truth { border-left-color: var(--rust); }
+    .debunk-body.mode-alt { border-left-color: var(--track-b); }
+
+    /* =========================================================================
+       7. Stage 0 + 物化生三轨跨学科科技树
+    ========================================================================= */
+    .tree-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0 14px;
+    }
+
+    .tree-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+    }
+
+    .tree-scroll-wrap {
+      overflow-x: auto;
+      padding-bottom: 8px;
+      max-width: 100%;
+    }
+
+    .tree-board {
+      position: relative;
+      min-width: 820px;
+      background: rgba(10, 17, 25, 0.76);
+      border: 1px solid var(--brass-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 164px 1fr;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .tree-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .dep-edge {
+      fill: none;
+      stroke: rgba(142, 163, 184, 0.22);
+      stroke-width: 1.6;
+      transition: stroke 0.2s, stroke-width 0.2s;
+    }
+
+    .dep-edge.is-upstream {
+      stroke: var(--brass);
+      stroke-width: 2.4;
+      stroke-dasharray: 6 4;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    .dep-edge.is-unlocked-link {
+      stroke: rgba(94, 168, 140, 0.65);
+      stroke-width: 2;
+    }
+
+    .dep-edge.is-missing-flash {
+      stroke: var(--rust) !important;
+      stroke-width: 3.2 !important;
+      stroke-dasharray: none !important;
+    }
+
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .stage0-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tracks-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: 78px repeat(4, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .track-badge {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      border-left: 3px solid currentColor;
+      background: rgba(19, 32, 46, 0.85);
+    }
+
+    .track-badge.p { color: var(--track-p); }
+    .track-badge.c { color: var(--track-c); }
+    .track-badge.b { color: var(--track-b); }
+
+    .tech-node {
+      position: relative;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+    }
+
+    .tech-node:hover {
+      transform: translateY(-2px);
+      border-color: var(--brass-border-strong);
+    }
+
+    .tech-node.is-selected {
+      border-color: var(--brass);
+      box-shadow: 0 0 0 2px rgba(207, 164, 92, 0.25);
+      background: var(--bg-elevated);
+    }
+
+    .tech-node.is-upstream {
+      border-color: rgba(207, 164, 92, 0.55);
+    }
+
+    .tech-node.is-unlocked {
+      border-color: rgba(94, 168, 140, 0.7);
+      background: linear-gradient(160deg, rgba(94, 168, 140, 0.15), var(--bg-surface));
+    }
+
+    .node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .node-id.s0 { color: var(--brass); }
+    .node-id.p { color: var(--track-p); }
+    .node-id.c { color: var(--track-c); }
+    .node-id.b { color: var(--track-b); }
+
+    .node-state {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .tech-node.is-unlocked .node-state {
+      color: var(--track-b);
+    }
+
+    .node-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .inspector-card {
+      margin-top: 18px;
+      padding: 20px;
+      transition: transform 0.15s;
+    }
+
+    .inspector-card.is-shaking {
+      animation: panelShake 0.42s ease-in-out;
+      border-color: var(--rust);
+    }
+
+    @keyframes panelShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .prereq-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .prereq-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--line-subtle);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+    }
+
+    .prereq-chip.is-met {
+      color: var(--track-b);
+      border-color: rgba(94, 168, 140, 0.5);
+      background: var(--track-b-dim);
+    }
+
+    .prereq-chip.is-miss {
+      color: var(--rust);
+      border-color: var(--rust-border);
+      background: var(--rust-dim);
+    }
+
+    .btn-unlock {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: var(--brass);
+      color: #0d1620;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.18s;
+    }
+
+    .btn-unlock:hover:not(:disabled) {
+      background: var(--brass-bright);
+    }
+
+    .btn-unlock.is-done {
+      background: var(--track-b-dim);
+      color: var(--track-b);
+      border: 1px solid rgba(94, 168, 140, 0.5);
+      cursor: default;
+    }
+
+    .inspector-feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .inspector-feedback.fail {
+      background: var(--rust-dim);
+      border: 1px solid var(--rust-border);
+    }
+
+    .inspector-feedback.success {
+      background: var(--track-b-dim);
+      border: 1px solid rgba(94, 168, 140, 0.5);
+    }
+
+    /* =========================================================================
+       8. 工程手记目录与弹窗阅读器
+    ========================================================================= */
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .chapter-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chapter-card.is-featured {
+      border-color: var(--brass-border-strong);
+      background: linear-gradient(155deg, rgba(207, 164, 92, 0.1), var(--bg-surface));
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brass);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 11, 16, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--brass-border-strong);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    /* =========================================================================
+       9. 独立专页 (#chapter-00) 与野外定标交互实验室
+    ========================================================================= */
+    .ch-hero {
+      padding: 34px 0 28px;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .ch-prose {
+      max-width: 840px;
+      font-size: 14.8px;
+      line-height: 1.85;
+      color: #d4e0ec;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .ch-callout {
+      background: rgba(9, 16, 24, 0.78);
+      border: 1px solid var(--line-subtle);
+      border-left: 3px solid var(--brass);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .ch-callout strong {
+      color: var(--brass);
+    }
+
+    .lab-shell {
+      margin-top: 20px;
+      padding: 18px;
+    }
+
+    .lab-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .lab-tab-btn {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      color: var(--text-secondary);
+      transition: all 0.18s;
+    }
+
+    .lab-tab-btn.is-active {
+      background: var(--brass-dim);
+      border-color: var(--brass-border-strong);
+      color: var(--brass);
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .lab-canvas-box {
+      background: #091018;
+      border: 1px solid var(--brass-border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lab-canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+    }
+
+    .lab-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 8px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .lab-canvas-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .lab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .step-card {
+      background: rgba(9, 16, 24, 0.78);
+      border: 1px solid var(--line-subtle);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .step-card.is-current {
+      border-color: var(--brass-border-strong);
+    }
+
+    .step-card.is-done {
+      border-color: rgba(94, 168, 140, 0.55);
+    }
+
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .step-head .tag { color: var(--brass); }
+    .step-card.is-done .step-head .tag { color: var(--track-b); }
+
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .step-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .btn-mini {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--brass-border);
+      color: var(--text-primary);
+      transition: all 0.16s;
+    }
+
+    .btn-mini:hover:not(:disabled) {
+      border-color: var(--brass);
+      color: var(--brass);
+    }
+
+    .btn-mini:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-mini.is-brass {
+      background: var(--brass);
+      color: #0d1620;
+      border-color: var(--brass);
+      font-weight: 700;
+    }
+
+    .btn-mini.is-toggle-on {
+      background: var(--track-p-dim);
+      border-color: var(--track-p);
+      color: var(--track-p);
+    }
+
+    .brass-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 4px;
+      background: #223344;
+      outline: none;
+      margin: 6px 0;
+    }
+
+    .brass-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--brass);
+      border: 2px solid #0d1620;
+      cursor: pointer;
+    }
+
+    .brass-range:disabled {
+      opacity: 0.4;
+    }
+
+    .quadrant-box {
+      background: #091018;
+      border: 1px solid var(--line-subtle);
+      border-radius: 8px;
+      padding: 8px;
+      margin: 8px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .audit-box {
+      border-radius: 8px;
+      padding: 13px 15px;
+      font-size: 13px;
+      line-height: 1.7;
+      border: 1px solid var(--line-subtle);
+    }
+
+    .audit-box.pass { background: var(--track-b-dim); border-color: rgba(94, 168, 140, 0.55); }
+    .audit-box.warn { background: var(--brass-dim); border-color: var(--brass-border-strong); }
+    .audit-box.fail { background: var(--rust-dim); border-color: var(--rust-border); }
+
+    .audit-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .audit-box.pass .audit-title { color: var(--track-b); }
+    .audit-box.warn .audit-title { color: var(--brass); }
+    .audit-box.fail .audit-title { color: var(--rust); }
+
+    .site-archive {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+    .site-archive b { color: var(--text-primary); display: block; margin-top: 2px; }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-subtle);
+      text-align: left;
+      transition: all 0.18s;
+    }
+
+    .check-item.is-checked {
+      background: var(--track-b-dim);
+      border-color: rgba(94, 168, 140, 0.55);
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid var(--brass-border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #0d1620;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .check-item.is-checked .check-box {
+      background: var(--track-b);
+      border-color: var(--track-b);
+      font-weight: 700;
+    }
+
+    .fx-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 200;
+      border-radius: 50%;
+      will-change: transform, opacity;
+    }
+
+    .site-footer {
+      padding: 28px 0 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       10. 精细响应式分层（桌面 >=1120px / 平板横屏 720~1119px / 手机 <720px）
+    ========================================================================= */
+    @media (max-width: 1119px) and (min-width: 720px) {
+      :root {
+        --rail-w: 84px;
+        --content-pl: 20px;
+        --content-pr: 100px;
+      }
+      .mech-rail {
+        padding: 10px 4px 12px;
+      }
+      .gauge-wrap {
+        width: 66px;
+        height: 66px;
+      }
+      .btn-vent {
+        font-size: 9px;
+        padding: 3px 5px;
+      }
+      .gear-box {
+        height: 158px;
+      }
+      .gear-svg {
+        width: 68px;
+        height: 146px;
+      }
+      .rpm-readout {
+        font-size: 9px;
+        padding: 2px 4px;
+      }
+      .cursor-item {
+        font-size: 9px;
+        padding: 2px 3px;
+      }
+    }
+
+    @media (max-width: 939px) {
+      .hero-grid,
+      .debunk-grid,
+      .chapters-grid,
+      .inspector-grid,
+      .lab-grid,
+      .checklist-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 719px) {
+      :root {
+        --rail-w: 0px;
+        --content-pl: 16px;
+        --content-pr: 16px;
+      }
+      .main-container {
+        padding: 0 16px 86px;
+      }
+      .header-inner {
+        padding: 10px 16px;
+      }
+      .nav-links {
+        display: none;
+      }
+      /* 手机端转为右下角半透明紧凑悬浮控制舱 */
+      .mech-rail {
+        top: auto;
+        left: auto;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+        height: 64px;
+        flex-direction: row;
+        gap: 10px;
+        padding: 6px 12px;
+        border: 1px solid var(--brass-border-strong);
+        border-radius: 14px;
+        background: rgba(13, 22, 32, 0.88);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
+      }
+      .rail-label,
+      .cursor-rail,
+      .rpm-readout {
+        display: none;
+      }
+      .rail-section {
+        flex-direction: row;
+        width: auto;
+        gap: 8px;
+      }
+      .gauge-wrap {
+        width: 48px;
+        height: 48px;
+      }
+      .gear-box {
+        width: 40px;
+        height: 50px;
+        border: none;
+        padding: 0;
+      }
+      .gear-svg {
+        width: 34px;
+        height: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       顶部粘性导航栏
+  ========================================================================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#home" class="brand" id="brand-link">
+        <span class="doc-badge">DOC-00 // 蓝图总纲</span>
+        <span class="brand-title">穿越者工程手记</span>
+      </a>
+
+      <nav class="nav-links" id="nav-home-links">
+        <a href="#debunk">劝退榜</a>
+        <a href="#tech-tree">三轨科技树</a>
+        <a href="#chapters">手记目录</a>
+      </nav>
+
+      <div class="nav-breadcrumb" id="nav-ch00-crumb">
+        <button type="button" class="nav-back-btn" data-go-home>← 返回首页总图</button>
+        <span>/</span>
+        <span style="color: var(--text-primary); font-weight: 600;">#00 落地前 72 小时</span>
+      </div>
+
+      <div class="nav-progress">
+        <span class="status-dot"></span>
+        <span>工业进度</span>
+        <strong id="nav-unlock-count" style="color: var(--brass);">0</strong>
+        <span style="color: var(--text-dim);">/ 13</span>
+        <span id="save-status-pill" style="margin-left:6px; padding-left:8px; border-left:1px solid var(--line-subtle); color:var(--text-dim); font-size:11px;">本地自动存档</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       右侧常驻机械仪表边栏（压力表 + 三齿轮精密咬合 + 章节游标）
+  ========================================================================= -->
+  <aside class="mech-rail" aria-label="机械传动与进度仪表">
+    <!-- 上部：老式压力表 -->
+    <div class="rail-section">
+      <div class="rail-label">PRESSURE</div>
+      <div class="gauge-wrap" title="工业化推进进度压力表">
+        <svg class="gauge-svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill="#0c141d" stroke="#cfa45c" stroke-width="2.5" />
+          <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(142,163,184,0.22)" stroke-width="1" />
+          <path d="M 18 70 A 38 38 0 0 1 70 18" fill="none" stroke="#5ea88c" stroke-width="4" stroke-linecap="round" opacity="0.72" />
+          <path d="M 70 18 A 38 38 0 0 1 82 70" fill="none" stroke="#c95b4e" stroke-width="4" stroke-linecap="round" opacity="0.88" />
+          <text x="50" y="79" text-anchor="middle" fill="#8ea3b8" font-family="JetBrains Mono, monospace" font-size="9" id="gauge-pct-text">0%</text>
+          <g id="gauge-needle" class="gauge-needle" style="transform: rotate(-125deg);">
+            <line x1="50" y1="54" x2="50" y2="17" stroke="#e4be7a" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="50" cy="52" r="5" fill="#cfa45c" stroke="#0d1620" stroke-width="1.5" />
+          </g>
+        </svg>
+      </div>
+      <button type="button" class="btn-vent" id="btn-manual-vent">泄压/手摇</button>
+    </div>
+
+    <!-- 中部：三齿轮精密咬合（24齿 / 12齿 / 18齿） -->
+    <div class="rail-section">
+      <div class="gear-box" id="gear-box" title="滚动页面或点击齿轮手动拨转">
+        <svg class="gear-svg" id="gear-svg" viewBox="0 0 84 190"></svg>
+      </div>
+      <div class="rpm-readout" id="rpm-readout">0.0 RPM</div>
+    </div>
+
+    <!-- 下部：章节游标 -->
+    <nav class="cursor-rail" id="dock-cursor-rail" aria-label="页面进度游标"></nav>
+  </aside>
+
+  <!-- =========================================================================
+       主内容区域（双页面 SPA：#home 与 #chapter-00）
+  ========================================================================= -->
+  <main class="main-container">
+
+    <!-- ==================== VIEW 1: 首页 (#home) ==================== -->
+    <div id="view-home">
+      <!-- 1. HERO 首屏 -->
+      <section id="hero">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="doc-badge">FIRST-PERSON INDUSTRIAL SURVIVAL // 硬核科普</span>
+            <h1 class="hero-title">如果明天两手空空穿越回古代，<br />如何真正<span>从 0 重启工业革命</span>？</h1>
+            <p class="hero-lead">
+              穿越短剧总爱演“背个化学式就能手搓透明玻璃、黑火药甚至青霉素”。但真实工业文明从来不是单点配方，而是一张环环相扣的底层产业链。这本第一人称工程手记，带你先从<strong>落地前 72 小时分清东西南北</strong>开始，老老实实沿着物理、化学、生物与药学三条轨道攀爬科技树。
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn-primary" data-go-ch00>
+                <span>直接体验 #00 落地定标实操</span>
+                <span class="mono">→</span>
+              </button>
+              <a href="#tech-tree" class="btn-secondary">
+                <span>进入三轨科技树</span>
+                <span class="mono">↓</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 右侧动态交互蓝图 FIG 01（阻尼罗盘 + 真实地磁 + 蒸汽飞轮连杆 + 滴落蒸馏） -->
+          <div class="hero-blueprint-box">
+            <div class="bp-top-bar">
+              <span class="bp-fig-title">FIG 01 // SURVEY + STEAM + DISTILLATION</span>
+              <div class="bp-controls">
+                <button type="button" class="btn-mini" id="btn-compass-nudge">↻ 轻拨校验</button>
+                <button type="button" class="btn-compass-mode" id="btn-real-compass">🧭 启用真实罗盘</button>
+              </div>
+            </div>
+
+            <svg class="hero-blueprint-svg" id="fig01-svg" viewBox="0 0 400 268" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="6" width="388" height="256" rx="6" stroke="rgba(207,164,92,0.28)" stroke-dasharray="4 4" />
+
+              <!-- ===== 左侧：液体阻尼测绘罗盘 ===== -->
+              <g id="hero-compass-group" transform="translate(96, 98)">
+                <circle r="54" stroke="rgba(104,164,216,0.35)" stroke-width="1" stroke-dasharray="3 3" />
+                <circle r="46" fill="rgba(9,16,24,0.75)" stroke="#cfa45c" stroke-width="1.6" />
+                <!-- 动态生成的刻度线容器 -->
+                <g id="compass-ticks"></g>
+                <!-- 方位字母 -->
+                <text x="0" y="-33" text-anchor="middle" fill="#5ea88c" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">N</text>
+                <text x="35" y="3" text-anchor="middle" fill="#8ea3b8" font-family="JetBrains Mono, monospace" font-size="8.5">E</text>
+                <text x="0" y="39" text-anchor="middle" fill="#8ea3b8" font-family="JetBrains Mono, monospace" font-size="8.5">S</text>
+                <text x="-35" y="3" text-anchor="middle" fill="#8ea3b8" font-family="JetBrains Mono, monospace" font-size="8.5">W</text>
+                <!-- 旋转双色磁针（铜绿指北 + 暗红指南） -->
+                <g id="hero-compass-needle">
+                  <polygon points="0,-32 5.5,0 -5.5,0" fill="#5ea88c" stroke="#e4edf5" stroke-width="0.6" />
+                  <polygon points="0,32 5.5,0 -5.5,0" fill="#a8493f" stroke="#cfa45c" stroke-width="0.6" />
+                  <circle r="4.2" fill="#cfa45c" stroke="#0d1620" stroke-width="1.4" />
+                </g>
+                <!-- 透明拖拽交互热区 -->
+                <circle r="54" fill="transparent" class="compass-hit" id="compass-hit-area" />
+              </g>
+
+              <!-- ===== 右侧：早期蒸汽飞轮 + 曲柄连杆 + 气缸活塞 + 间歇白汽 ===== -->
+              <g id="hero-steam-group" transform="translate(298, 128)">
+                <!-- 气缸外壳 -->
+                <rect x="-126" y="-20" width="46" height="40" rx="3" stroke="#68a4d8" stroke-width="1.6" fill="rgba(104,164,216,0.08)" />
+                <!-- 排气管 -->
+                <path d="M -103 -20 L -103 -48" stroke="#8ea3b8" stroke-width="2.2" />
+                <line x1="-108" y1="-48" x2="-98" y2="-48" stroke="#cfa45c" stroke-width="2" />
+                <!-- 间歇蒸汽粒子组（JS 驱动） -->
+                <g id="steam-puffs"></g>
+                <!-- 往复活塞 -->
+                <rect id="steam-piston" x="-112" y="-14" width="12" height="28" rx="1.5" fill="rgba(207,164,92,0.35)" stroke="#cfa45c" stroke-width="1.5" />
+                <!-- 活塞杆与连杆 -->
+                <line id="steam-rod" x1="-100" y1="0" x2="26" y2="0" stroke="#e4edf5" stroke-width="2.4" stroke-linecap="round" />
+                <!-- 旋转黄铜飞轮 -->
+                <g id="steam-flywheel">
+                  <circle r="56" stroke="#cfa45c" stroke-width="2.6" />
+                  <circle r="46" stroke="rgba(207,164,92,0.48)" stroke-width="1.2" />
+                  <line x1="-46" y1="0" x2="46" y2="0" stroke="#cfa45c" stroke-width="1.6" />
+                  <line x1="0" y1="-46" x2="0" y2="46" stroke="#cfa45c" stroke-width="1.6" />
+                  <line x1="-32.5" y1="-32.5" x2="32.5" y2="32.5" stroke="#cfa45c" stroke-width="1.3" opacity="0.7" />
+                  <line x1="32.5" y1="-32.5" x2="-32.5" y2="32.5" stroke="#cfa45c" stroke-width="1.3" opacity="0.7" />
+                  <circle r="9" fill="#13202e" stroke="#cfa45c" stroke-width="2" />
+                </g>
+                <!-- 曲柄销 -->
+                <circle id="steam-crank-pin" cx="26" cy="0" r="4" fill="#e4be7a" stroke="#0d1620" stroke-width="1.2" />
+              </g>
+
+              <!-- ===== 左下：铜绿玻璃蒸馏曲颈甑 + 缓慢凝结滴落液滴 ===== -->
+              <g transform="translate(82, 206)">
+                <circle cx="0" cy="0" r="22" stroke="#5ea88c" stroke-width="1.6" fill="rgba(94,168,140,0.12)" />
+                <path d="M -14 8 Q 0 14 14 8" stroke="rgba(94,168,140,0.55)" stroke-width="1.2" fill="none" />
+                <path d="M 14 -16 Q 52 -36 82 -4" stroke="#5ea88c" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                <!-- 动态滴落液滴 -->
+                <circle id="distill-drop" cx="82" cy="0" r="2.6" fill="#7fd1b0" />
+                <!-- 接收烧杯 -->
+                <path d="M 72 14 L 92 14 L 88 32 L 76 32 Z" stroke="#d89b48" stroke-width="1.4" fill="rgba(216,155,72,0.14)" />
+                <line x1="-28" y1="32" x2="104" y2="32" stroke="rgba(142,163,184,0.35)" stroke-width="1.2" />
+              </g>
+            </svg>
+
+            <div class="bp-status-bar" id="compass-status-bar">
+              <span id="compass-status-text">仿真阻尼模式：可直接拖动罗盘指针拨转</span>
+              <strong id="compass-readout" style="color: var(--brass);">000° N</strong>
+            </div>
+
+            <div class="bp-science-note">
+              手机磁力计指向磁北（易受铁器与磁偏角干扰）；#00 章节立竿测影与北极星测得的是天文真北。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 短剧套路劝退榜 -->
+      <section id="debunk">
+        <div class="section-eyebrow">SECTION 01 // REALITY CHECK</div>
+        <h2 class="section-title">短剧套路劝退榜</h2>
+        <p class="section-desc">
+          点开下方卡片切换视角，看看短剧里轻描淡写的“神技”，在真实物理、化学与药学规律面前会怎么翻车，以及真正可落地的替代路线。
+        </p>
+        <div class="debunk-grid" id="debunk-grid"></div>
+      </section>
+
+      <!-- 3. Stage 0 + 物化生三轨跨学科科技树 -->
+      <section id="tech-tree">
+        <div class="section-eyebrow" style="color: var(--track-p);">SECTION 02 // INTERDISCIPLINARY TECH TREE</div>
+        <h2 class="section-title">Stage 0 + 物化生三轨跨学科科技树</h2>
+        <p class="section-desc">
+          默认聚焦药学线终极节点 <strong>B4 青霉素发酵与萃取</strong>——顺着流动的黄铜虚线往回看，它同时锁死了物理窑炉、化学有机溶剂与生物显微镜三大前置。试着直接点击“尝试研发”体验跨级翻车，或从左侧 <strong>S0 落地定标</strong> 一步步扎实推进。
+        </p>
+
+        <div class="tree-toolbar">
+          <div class="tree-legend">
+            <span class="legend-item"><span class="legend-dot" style="background: var(--brass);"></span>Stage 0 落地定标</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--track-p);"></span>物理与工程</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--track-c);"></span>化学与材料</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--track-b);"></span>生物与药学</span>
+          </div>
+          <button type="button" class="btn-mini" id="btn-reset-tree">↺ 重置进度</button>
+        </div>
+
+        <div class="tree-scroll-wrap">
+          <div class="tree-board" id="tree-board">
+            <svg class="tree-svg-layer" id="tree-svg-layer"></svg>
+            <div class="stage0-col" id="stage0-col"></div>
+            <div class="tracks-col" id="tracks-col"></div>
+          </div>
+        </div>
+
+        <div class="bp-card inspector-card" id="inspector-card"></div>
+      </section>
+
+      <!-- 4. 工程手记目录 -->
+      <section id="chapters">
+        <div class="section-eyebrow" style="color: var(--track-b);">SECTION 03 // FIELD HANDBOOK</div>
+        <h2 class="section-title">工程手记目录</h2>
+        <p class="section-desc">
+          把科技树拆成第一人称现场笔记。<strong>#00 落地前 72 小时</strong> 已升级为独立交互专页，内置「立竿测影」与「夜间北斗指极」两套天文定标模拟器。
+        </p>
+        <div class="chapters-grid" id="chapters-grid"></div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: #00 独立专页 (#chapter-00) ==================== -->
+    <div id="view-chapter-00" class="view-hidden">
+      <div class="ch-hero">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+          <button type="button" class="nav-back-btn" data-go-home>← 返回首页总图</button>
+          <span class="doc-badge">STAGE 00 // 独立专页 · 含天文定标交互实验室</span>
+        </div>
+        <h1 class="hero-title" style="margin-top: 6px;">#00 落地前 72 小时：先分清东西南北，别急着挖矿</h1>
+        <p class="section-desc">
+          两手空空坠入前工业时代，决定你能不能活到第三天的不是高炉和枪械，而是<strong>饮水、体温、方向、纬度与地形摸底</strong>。先读懂底层原理，再直接在下方实验室里实操找方向、测纬度。
+        </p>
+      </div>
+
+      <!-- 模块 01：落地前 6 小时生存底线 -->
+      <section id="ch00-survive">
+        <div class="section-eyebrow">MODULE 01 // FIRST 6 HOURS</div>
+        <h2 class="section-title">01 · 急诊保命：水、庇护所与火源</h2>
+        <div class="ch-prose">
+          <p>
+            真实野外里，<strong>失温</strong>与<strong>急性腹泻脱水</strong>比缺少钢铁早十倍要你的命。落地后前六小时，脑子里只留三件事：找流动溪水（哪怕清澈也必须煮沸，前工业时代没有抗生素兜底）、避开干涸河床与洪道搭出隔湿防风的庇护所、以及生火维持体温。
+          </p>
+          <div class="ch-callout">
+            <strong>[现场铁律]</strong> 只有确认今晚不会失温、明天有干净开水喝，你才有资格在第二天太阳升起时插下第一根测绘木棍。
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块 02 & 03：野外定标交互实验室 -->
+      <section id="ch00-lab">
+        <div class="section-eyebrow">MODULE 02 &amp; 03 // FIELD SURVEYING LABORATORY</div>
+        <h2 class="section-title">02 · 日间立竿测影 &amp; 03 · 夜间北斗指极测纬</h2>
+        <div class="ch-prose" style="margin-bottom: 14px;">
+          <p>
+            <strong>立竿测影原理</strong>：太阳自东向西运行，垂直木棍的影尖必然在平地上<strong>自西向东</strong>移动。在时刻 1 标出影尖 <code>P1</code>（偏西），隔一段时间再标出 <code>P2</code>（偏东），连线 <code>P1 → P2</code> 即为近似东西线；左脚踩 <code>P1</code>、右脚踩 <code>P2</code>，面朝的 90° 垂线方向就是正北（北半球）。若想消除非二分日的双曲线偏斜，可开启<strong>等影圆（印度圆法）</strong>，让 <code>P1</code> 与 <code>P2</code> 落在同一半径圆周上。
+          </p>
+        </div>
+
+        <div class="bp-card lab-shell">
+          <div class="lab-tabs">
+            <button type="button" class="lab-tab-btn is-active" data-lab-tab="shadow">实验一：立竿测影定方向模拟器</button>
+            <button type="button" class="lab-tab-btn" data-lab-tab="star">实验二：夜间北斗指极与铅垂测纬</button>
+          </div>
+
+          <!-- ===== TAB 1: 立竿测影模拟器 ===== -->
+          <div id="lab-pane-shadow" class="lab-grid">
+            <div class="lab-canvas-box">
+              <div class="lab-canvas-bar">
+                <span>俯视蓝图空地 // <b id="shadow-time-label" style="color: var(--brass);">T + 0 分钟</b></span>
+                <span>连胜: <b id="shadow-streak" style="color: var(--track-b);">0</b></span>
+              </div>
+              <div class="lab-canvas-wrap">
+                <canvas id="shadow-canvas"></canvas>
+              </div>
+              <div class="lab-canvas-bar">
+                <span id="shadow-hint">步骤 1：点击影尖打下木桩 P1（或点右侧按钮）</span>
+                <button type="button" class="btn-mini" id="btn-shadow-new">🎲 随机生成落地现场</button>
+              </div>
+            </div>
+
+            <div class="lab-panel">
+              <div class="step-card is-current" id="sh-step-1">
+                <div class="step-head">
+                  <span class="tag">STEP 01 // 打下第一根木桩 P1</span>
+                  <span id="sh-s1-tag" class="mono" style="color: var(--text-dim);">待标记</span>
+                </div>
+                <div class="step-desc">在左侧圆盘点击影子最末端，或点击下方按钮记录初始影尖 <code>P1</code>。</div>
+                <div class="step-controls">
+                  <button type="button" class="btn-mini is-brass" id="btn-mark-p1">📍 打下第一根木桩 P1</button>
+                </div>
+              </div>
+
+              <div class="step-card" id="sh-step-2">
+                <div class="step-head">
+                  <span class="tag">STEP 02 // 推进太阳时间并打下 P2</span>
+                  <span id="sh-s2-tag" class="mono" style="color: var(--text-dim);">需先标 P1</span>
+                </div>
+                <div class="step-desc">拖动滑块推进太阳时间（15 分钟 ~ 4 小时），观察影子自西向东扫过地面后再标 <code>P2</code>。</div>
+                <input type="range" id="shadow-time-slider" class="brass-range" min="0" max="240" step="5" value="0" disabled />
+                <div class="step-controls">
+                  <button type="button" class="btn-mini" id="btn-add-45" disabled>+45 分钟</button>
+                  <button type="button" class="btn-mini" id="btn-add-90" disabled>+90 分钟</button>
+                  <button type="button" class="btn-mini" id="btn-toggle-circle" disabled>◎ 显示等影圆辅助圈</button>
+                  <button type="button" class="btn-mini is-brass" id="btn-mark-p2" disabled>📍 打下第二根木桩 P2</button>
+                </div>
+              </div>
+
+              <div class="step-card" id="sh-step-3">
+                <div class="step-head">
+                  <span class="tag">STEP 03 // 锁定你判定的正北方向</span>
+                  <span id="sh-s3-tag" class="mono" style="color: var(--text-dim);">需先标 P2</span>
+                </div>
+                <div class="step-desc">直接在圆盘外圈点击/拖动黄铜箭头，或使用下方角度微调滑块指向<strong>正北</strong>，然后提交审核。</div>
+                <input type="range" id="shadow-angle-slider" class="brass-range" min="0" max="359" step="1" value="0" disabled />
+                <div class="step-controls">
+                  <button type="button" class="btn-mini is-brass" id="btn-shadow-submit" disabled>✓ 提交方向审核</button>
+                </div>
+              </div>
+
+              <div id="shadow-audit-box" class="audit-box" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- ===== TAB 2: 夜间北斗指极与铅垂测纬 ===== -->
+          <div id="lab-pane-star" class="lab-grid view-hidden">
+            <div class="lab-canvas-box">
+              <div class="lab-canvas-bar">
+                <span>北天球蓝图穹顶 // 寻找北极星</span>
+                <span>连胜: <b id="star-streak" style="color: var(--track-b);">0</b></span>
+              </div>
+              <div class="lab-canvas-wrap">
+                <canvas id="star-canvas"></canvas>
+              </div>
+              <div class="lab-canvas-bar">
+                <span>提示：顺着北斗勺口两星（天璇→天枢）向外延长约 5 倍距离</span>
+                <button type="button" class="btn-mini" id="btn-star-new">🎲 随机生成夜空</button>
+              </div>
+            </div>
+
+            <div class="lab-panel">
+              <div class="step-card is-current">
+                <div class="step-head">
+                  <span class="tag">TASK A // 在星图中点击锁定北极星</span>
+                  <span id="star-pick-tag" class="mono" style="color: var(--text-dim);">未选择</span>
+                </div>
+                <div class="step-desc">
+                  天黑后先找勺子状的<strong>北斗七星</strong>，将勺口两星连线延长 5 倍即可锁定<strong>北极星</strong>（对面 W 形仙后座可作辅助校验）。请在左侧星图中直接点击北极星。
+                </div>
+              </div>
+
+              <div class="step-card is-current">
+                <div class="step-head">
+                  <span class="tag">TASK B // 简易铅垂象限仪读出当地纬度</span>
+                  <span id="star-lat-val" class="mono" style="color: var(--brass);">35° N</span>
+                </div>
+                <div class="step-desc">
+                  将瞄准管对准北极星，观察下方铅垂线在 0°–90° 刻度弧上的读数（注意区分仰角与余角 <code>90°-φ</code>），拖动滑块提交你判定的当地纬度：
+                </div>
+                <div class="quadrant-box">
+                  <svg id="quadrant-svg" viewBox="0 0 220 125" width="220" height="125"></svg>
+                </div>
+                <input type="range" id="star-lat-slider" class="brass-range" min="15" max="60" step="1" value="35" />
+                <div class="step-controls" style="margin-top:6px;">
+                  <button type="button" class="btn-mini is-brass" id="btn-star-submit" disabled>✓ 提交星图与纬度审核</button>
+                </div>
+              </div>
+
+              <div id="star-audit-box" class="audit-box" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块 04：地质、水力与社会环境勘探清单 -->
+      <section id="ch00-survey">
+        <div class="section-eyebrow" style="color: var(--track-b);">MODULE 04 // FIELD SURVEY CHECKLIST</div>
+        <h2 class="section-title">04 · 现场勘探清单与科技树同步</h2>
+        <p class="section-desc">
+          方向和纬度定下来后，剩下 48 小时完成水源、地质矿物与周边社会代差摸底。勾选以下勘探项并同步点亮首页 <strong>S0 落地定标</strong> 节点：
+        </p>
+
+        <div class="checklist-grid" id="survey-checklist">
+          <button type="button" class="check-item" data-check="water">
+            <span class="check-box"></span>
+            <div>
+              <div style="font-weight:700; font-size:14px; margin-bottom:4px;">1. 水源与庇护所选址</div>
+              <div style="font-size:12.5px; color:var(--text-secondary);">确认安全活水源、煮沸饮水，避开河道洪线搭建防风隔湿庇护所。</div>
+            </div>
+          </button>
+          <button type="button" class="check-item" data-check="orient">
+            <span class="check-box"></span>
+            <div>
+              <div style="font-weight:700; font-size:14px; margin-bottom:4px;">2. 方向与纬度定标</div>
+              <div style="font-size:12.5px; color:var(--text-secondary);">通过上方立竿测影或北斗指极审核后自动勾选（也可手动确认）。</div>
+            </div>
+          </button>
+          <button type="button" class="check-item" data-check="geology">
+            <span class="check-box"></span>
+            <div>
+              <div style="font-weight:700; font-size:14px; margin-bottom:4px;">3. 地质与水力勘探</div>
+              <div style="font-size:12.5px; color:var(--text-secondary);">沿溪流冲刷面寻找耐火黏土、石灰岩、低铁石英砂、浅层煤脉与水力落差。</div>
+            </div>
+          </button>
+          <button type="button" class="check-item" data-check="society">
+            <span class="check-box"></span>
+            <div>
+              <div style="font-weight:700; font-size:14px; margin-bottom:4px;">4. 人类聚落与技术代差评估</div>
+              <div style="font-size:12.5px; color:var(--text-secondary);">排查周边炊烟、织物与农具材质（青铜/铁器），制定独狼苟活或借力城镇铁匠策略。</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="bp-card" style="margin-top:20px; padding:18px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+          <div>
+            <div class="mono" style="font-size:11px; color:var(--brass); margin-bottom:4px;">SYNC WITH GLOBAL TECH TREE</div>
+            <div style="font-size:15px; font-weight:700;">完成 Stage 0 勘探后，点亮 S0 并正式解锁物化生三轨科技树</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn-secondary" data-go-home>← 返回首页总图</button>
+            <button type="button" class="btn-primary" id="btn-complete-s0">✓ 确认完成 Stage 0 勘探并点亮首页 S0</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="site-footer">
+      <span>DOC-00 // 穿越者工程手记：从零重启工业革命</span>
+      <span>BLUEPRINT ENGINE · PURE HTML/SVG/CANVAS · ZERO DEPENDENCIES</span>
+    </footer>
+  </main>
+
+  <!-- 章节试读弹窗 -->
+  <div id="reader-modal" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <span class="doc-badge" id="modal-ch-num">#01</span>
+        <button type="button" class="btn-mini" id="btn-close-modal">✕ 关闭</button>
+      </div>
+      <h3 id="modal-ch-title" style="font-size:20px; margin-bottom:12px;"></h3>
+      <div id="modal-ch-body" class="ch-prose" style="margin-top:0;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       核心 JavaScript（单块完整自包含逻辑）
+  ========================================================================= -->
+  <script>
+    /* -------------------------------------------------------------------------
+       1. 核心数据定义：短剧劝退榜、13节点三轨科技树、手记目录
+    ------------------------------------------------------------------------- */
+    const DEBUNK_DATA = [
+      {
+        title: '土法提取青霉素',
+        risk: '致命高危',
+        riskHigh: true,
+        drama: '把发霉的橘子或面包泡水过滤，煮一煮或者用土酒泡一下，直接给重伤员喝下或注射，第二天奇迹退烧痊愈。',
+        truth: '野生霉菌里杂菌和真菌毒素丛生，产青霉素的菌株万里挑一且产率极低；β-内酰胺环对温度酸碱极其敏感，未经无菌发酵与溶剂纯化直接用，极易引发致命过敏或败血症。',
+        alt: '早期放弃抗生素幻想，用低门槛高收益的现代医学降维打击：煮沸灭菌、草木灰皂液外科洗手、精准配比的口服补液盐（ORS）救治急性腹泻脱水。'
+      },
+      {
+        title: '烧制透明玻璃',
+        risk: '高门槛',
+        riskHigh: false,
+        drama: '随便挖一筐河沙放进土窑里猛烧，第二天就倒出晶莹剔透的无色平板玻璃，顺手还能磨出望远镜和香水瓶。',
+        truth: '纯石英砂熔点高达 1700℃，普通土窑连 1100℃ 都难稳住；而且河沙里混有氧化铁，烧出来全是浑浊发绿、满是气泡的劣质玻璃，冷却稍快直接炸裂。',
+        alt: '先烧高铝耐火砖+双动风箱把窑温推上 1300℃+；挑选低铁白石英砂，配入纯碱（降熔点）和石灰石（防溶于水），并严格做阶梯退火消除内应力。'
+      },
+      {
+        title: '黑火药与枪械',
+        risk: '极高致死',
+        riskHigh: true,
+        drama: '背出“一硝二磺三木炭”就能造出连发火枪，让古代铁匠随便锻根铁管就能在百步外精准点杀骑兵。',
+        truth: '配火药不难，卡脖子的是冶金纯度与机加工精度。没有高炉控碳脱硫、没有深孔镗床加工出壁厚均匀的枪管，扣动扳机的瞬间大概率在自己手里炸膛。',
+        alt: '早期只把黑火药用于开山采矿和筑路爆破，安全收益最高；枪械必须老实等耐火高炉、铸铁熟铁工艺与金属切削车床母机全部到位后再碰。'
+      },
+      {
+        title: '土法精盐提纯',
+        risk: '中等风险',
+        riskHigh: false,
+        drama: '主角把粗盐倒进锅里烧干水分，或者拿块破布过滤一遍，立刻得到雪白细腻、堪比现代精制碘盐的高档细盐，靠卖盐日进斗金。',
+        truth: '海水或井卤直接蒸发，除了氯化钠还会析出大量氯化镁、硫酸镁（苦卤）。不除苦卤的盐又苦又涩、极易潮解，长期吃还会引起腹泻和电解质紊乱。',
+        alt: '利用溶解度差异分段结晶：先过滤泥沙，再用草木灰碱液沉淀镁钙离子，控制浓缩波美度分步捞盐并沥干母液，最后小火炒干，才能稳定得到低苦度精盐。'
+      }
+    ];
+
+    const TECH_NODES = [
+      {
+        id: 'S0', track: 's0', name: '落地定标与勘探',
+        prereqs: [],
+        desc: '前 72 小时的生存底线与现场测绘：煮沸饮水、立竿测影定方向、北斗铅垂测纬度、排查耐火黏土/石灰岩/煤脉与周边人类聚落。',
+        failMsg: ''
+      },
+      {
+        id: 'P1', track: 'p', name: '立竿测影与度量基准',
+        prereqs: ['S0'],
+        desc: '建立统一的长度（基准直尺）、重量（简易等臂天平）与时间刻度，没有统一度量衡就无法复制任何工程工艺。',
+        failMsg: '你连自己身处什么纬度、周边有没有木材和石料都没摸清，基准尺从何谈起？请先完成 S0 落地定标！'
+      },
+      {
+        id: 'P2', track: 'p', name: '水车与双动风箱',
+        prereqs: ['P1'],
+        desc: '利用溪流落差驱动水轮，配合活塞式双动风箱提供持续稳定的高压鼓风，彻底突破人力拉风箱的炉温天花板。',
+        failMsg: '缺少 P1 度量基准，木制叶轮偏心剧烈振动，风箱活塞漏风严重，根本鼓不出持续气流！'
+      },
+      {
+        id: 'P3', track: 'p', name: '耐火高温窑炉与光学磨镜',
+        prereqs: ['P2', 'C2'],
+        desc: '用高铝耐火砖砌筑 1300℃+ 反射炉与高炉，同时利用细石英砂研磨出早期单透镜，打通冶金与显微观测大门。',
+        failMsg: '强行烧高温炉却没有 P2 持续鼓风或 C2 石灰耐火胶结材料，炉膛烧到 900℃ 就塌顶报废！'
+      },
+      {
+        id: 'P4', track: 'p', name: '金属车床母机与早期蒸汽机',
+        prereqs: ['P3', 'C3'],
+        desc: '先造出能精密切削铁件的“工作母机”车床与镗床，才能镗出气密合格的铸铁气缸，真正点亮早期大气式蒸汽机。',
+        failMsg: '没有 P3 高温冶金和 C3 配套密封/材料工艺，手工敲出来的气缸圆度极差，蒸汽全从缝里漏光，锅炉还差点炸了！'
+      },
+      {
+        id: 'C1', track: 'c', name: '砂炭净水与草木灰制碱',
+        prereqs: ['S0'],
+        desc: '用粗砂、细砂、木炭分层过滤浊水并煮沸；淋滤草木灰得到碳酸钾粗碱液，迈出基础化工第一步。',
+        failMsg: '还没完成 S0 落地定标找到安全水源与木柴，无法开展净水与烧灰浸碱。'
+      },
+      {
+        id: 'C2', track: 'c', name: '精盐重结晶与石灰水泥',
+        prereqs: ['C1'],
+        desc: '用碱液除苦卤分段结晶制精盐；煅烧石灰岩得生石灰，与黏土/火山灰配制早期水硬性灰浆，为筑炉建厂打底。',
+        failMsg: '缺少 C1 净水与草木灰碱液，煮出来的盐满是苦卤，喝一口直接拉肚子。'
+      },
+      {
+        id: 'C3', track: 'c', name: '除铁透明玻璃与蒸馏提纯',
+        prereqs: ['C2', 'P3'],
+        desc: '在高温炉中用低铁石英砂+碱+石灰烧出透明化学器皿（烧瓶、冷凝管），正式解锁精密分馏与高纯度酒精提纯。',
+        failMsg: '没有 P3 高温窑炉和 C2 助熔材料，沙子根本烧不化，只得到一坨黑乎乎的烧结渣块！'
+      },
+      {
+        id: 'C4', track: 'c', name: '三酸两碱与有机溶剂',
+        prereqs: ['C3'],
+        desc: '依托耐腐蚀玻璃器皿制备硫酸、盐酸、硝酸与纯碱、烧碱，并合成乙酸丁酯等有机溶剂，现代化工体系初成。',
+        failMsg: '没有 C3 耐酸透明玻璃反应器和蒸馏装置，强酸直接把陶罐腐蚀穿孔，现场毒气弥漫！'
+      },
+      {
+        id: 'B1', track: 'b', name: '煮沸灭菌、皂液洗手与ORS',
+        prereqs: ['S0', 'C1'],
+        desc: '草木灰碱液+动物油脂皂化制肥皂；普及器械煮沸与洗手观念；用盐+糖+洁净开水配制口服补液盐（ORS），零门槛降维救命。',
+        failMsg: '缺少 S0 生存定标或 C1 净水与草木灰碱液，连肥皂和干净开水都凑不齐。'
+      },
+      {
+        id: 'B2', track: 'b', name: '药用植物边界与基础清创',
+        prereqs: ['B1'],
+        desc: '建立常见草药的有效成分与毒性边界意识（如柳树皮水杨酸粗提），规范外伤生理盐水清创与敷料灭菌流程。',
+        failMsg: '连 B1 基础灭菌和洗手观念都没建立，清创反倒把致病菌带进伤口引发败血症！'
+      },
+      {
+        id: 'B3', track: 'b', name: '75%医用酒精与单透镜显微镜',
+        prereqs: ['B2', 'C3', 'P3'],
+        desc: '用 C3 蒸馏器提纯 75% 医用乙醇进行皮肤消毒；用 P3 磨制的单透镜组装早期显微镜，人类首次用肉眼看见微生物。',
+        failMsg: '缺少 C3 蒸馏器提纯酒精或 P3 光学磨镜，你既得不到高纯度消毒乙醇，也看不见培养皿里长的是什么菌！'
+      },
+      {
+        id: 'B4', track: 'b', name: '青霉素发酵与萃取',
+        prereqs: ['B3', 'C4', 'P3'],
+        desc: '【跨三轨终极 Boss】需要显微镜筛高产青霉菌、耐高温灭菌通气发酵罐、以及 C4 酸碱调节与有机溶剂萃取纯化，缺一不可。',
+        failMsg: '【经典短剧翻车现场！】缺少显微镜筛菌(B3)、有机溶剂萃取(C4)或温控灭菌设备(P3)，你从发霉水果里熬出来的全是杂菌与真菌毒素，注入即刻引发致命过敏休克！'
+      }
+    ];
+
+    const CHAPTERS = [
+      {
+        num: '#00',
+        title: '落地前 72 小时：先分清东西南北，别急着挖矿',
+        summary: '独立交互专页：涵盖前 6 小时生存底线、立竿测影定方向模拟器、夜间北斗指极与铅垂测纬实验，以及地质社会勘探清单。',
+        featured: true,
+        badge: '含交互模拟实验室'
+      },
+      {
+        num: '#01',
+        title: '精盐与苦卤：蒸发海水就能吃？',
+        summary: '拆解古代制盐的真实化学瓶颈：如何用草木灰碱液去除镁钙苦卤，靠分段结晶做出不苦不潮解的工业级精盐。',
+        featured: false,
+        content: [
+          '很多人以为把海水倒进铁锅里烧干就能得到雪白的精盐，但只要你真尝一口直接晒干的海盐，舌根立刻会被氯化镁和硫酸镁（俗称苦卤）涩到发麻。',
+          '在没有现代离子交换膜的古代，最可靠的土法提纯思路是利用“化学沉淀 + 溶解度差异”：先用砂炭过滤泥沙，加入适量草木灰浸出的碳酸钾碱液，把镁离子和钙离子沉淀成不溶物滤掉；随后慢火浓缩，待氯化钠大量析出时及时捞出沥干母液，再小火翻炒脱水。',
+          '这一步不仅为了改善伙食，更是后续“氯碱化工”和配制生理盐水（0.9% 氯化钠溶液）的绝对前置。'
+        ]
+      },
+      {
+        num: '#02',
+        title: '高温窑炉与透明玻璃：为什么土窑烧不出望远镜',
+        summary: '从高铝耐火黏土选材、双动风箱鼓风到低铁石英砂配比与阶梯退火，还原透明玻璃器皿诞生的真实门槛。',
+        featured: false,
+        content: [
+          '短剧里主角随手挖筐河沙就能烧出水晶般的玻璃，但在材料学面前这几乎是不可能的任务。纯二氧化硅熔点超过 1700℃，普通烧砖土窑连 1100℃ 都很难稳定维持。',
+          '想烧出能做烧瓶和镜片的透明玻璃，必须同时攻克三道关：第一，用纯碱（碳酸钠）或草木灰作助熔剂把熔点压到 1200℃ 左右，再加石灰石防止成品溶于水；第二，必须挑选含铁量极低的白石英砂，否则氧化铁会让玻璃发绿发黑；第三，成型后必须放进退火窑缓慢降温，否则内部热应力会让玻璃在手里瞬间炸裂。'
+        ]
+      },
+      {
+        num: '#03',
+        title: '口服补液盐与无菌观念：穿越者的第一份救命药方',
+        summary: '放弃土法青霉素幻想！从药学视角看，如何用盐、糖、开水与草木灰肥皂，在古代把感染与脱水致死率打下来。',
+        featured: false,
+        content: [
+          '作为药学生，如果真穿越到古代，我绝对不会在头三年里去翻发霉的橘子找青霉素。在前工业时代，真正能以极低成本救下成千上万人命的，是两样极其朴素的现代医学成果：无菌观念与口服补液盐（ORS）。',
+          '急性腹泻导致的脱水与电解质紊乱在古代死亡率极高。利用钠-葡萄糖协同转运机制，只需在 1 升煮沸放凉的洁净水中，按准确比例溶入精盐（约 3.5g）与蔗糖/葡萄糖（约 20g），就能显著加速肠道水分吸收。再配合草木灰皂液洗手与器械煮沸，你甚至不需要任何复杂化工厂，就能建立起碾压时代的医疗口碑。'
+        ]
+      }
+    ];
+
+    const nodeMap = new Map(TECH_NODES.map(n => [n.id, n]));
+    const SAVE_KEY = 'rebuild_industry_save_v1';
+    const state = {
+      unlocked: new Set(),
+      selectedId: 'B4',
+      feedback: null,
+      currentView: 'home',
+      surveyChecked: new Set(),
+      labStats: {
+        gnomonPassed: false,
+        starPassed: false,
+        bestGnomonError: null
+      }
+    };
+
+    let saveHintTimer = null;
+    function flashSavePill(text = '✓ 已自动存档') {
+      const pill = document.getElementById('save-status-pill');
+      if (!pill) return;
+      pill.textContent = text;
+      pill.style.color = 'var(--track-b)';
+      if (saveHintTimer) clearTimeout(saveHintTimer);
+      saveHintTimer = setTimeout(() => {
+        pill.textContent = '本地自动存档';
+        pill.style.color = 'var(--text-dim)';
+      }, 1800);
+    }
+
+    function saveProgress() {
+      try {
+        const payload = {
+          unlockedIds: Array.from(state.unlocked),
+          checklist: Array.from(state.surveyChecked),
+          gnomonPassed: state.labStats.gnomonPassed,
+          starPassed: state.labStats.starPassed,
+          bestGnomonError: state.labStats.bestGnomonError
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        flashSavePill('✓ 已自动存档');
+      } catch (_) {
+        // 隐私模式或受限沙箱环境静默降级
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.unlockedIds)) {
+          data.unlockedIds.forEach(id => {
+            if (nodeMap.has(id)) state.unlocked.add(id);
+          });
+        }
+        if (Array.isArray(data.checklist)) {
+          data.checklist.forEach(k => state.surveyChecked.add(k));
+        }
+        state.labStats.gnomonPassed = Boolean(data.gnomonPassed);
+        state.labStats.starPassed = Boolean(data.starPassed);
+        if (typeof data.bestGnomonError === 'number') {
+          state.labStats.bestGnomonError = data.bestGnomonError;
+        }
+      } catch (_) {
+        // 忽略损坏或不可用存储
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       2. 蒸汽与炸炉黑烟粒子反馈系统
+    ------------------------------------------------------------------------- */
+    function emitParticles(originEl, type = 'steam', count = 16) {
+      if (!originEl || typeof originEl.getBoundingClientRect !== 'function') return;
+      const rect = originEl.getBoundingClientRect();
+      const baseX = rect.left + rect.width / 2;
+      const baseY = rect.top + rect.height / 2;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'fx-particle';
+        const size = type === 'smoke' ? (10 + Math.random() * 16) : (7 + Math.random() * 11);
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.left = `${baseX - size / 2}px`;
+        el.style.top = `${baseY - size / 2}px`;
+
+        if (type === 'smoke') {
+          el.style.background = i % 4 === 0
+            ? 'radial-gradient(circle, rgba(201,91,78,0.85), rgba(35,28,28,0.85))'
+            : 'radial-gradient(circle, rgba(58,66,76,0.92), rgba(14,18,24,0.72))';
+        } else {
+          el.style.background = 'radial-gradient(circle, rgba(235,244,252,0.88), rgba(152,188,214,0.22))';
+        }
+
+        document.body.appendChild(el);
+
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * (type === 'smoke' ? 2.2 : 1.5);
+        const dist = (type === 'smoke' ? 38 : 30) + Math.random() * 58;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist - (type === 'smoke' ? 18 : 26);
+        const duration = (type === 'smoke' ? 680 : 560) + Math.random() * 380;
+
+        if (typeof el.animate === 'function') {
+          const anim = el.animate([
+            { transform: 'translate(0, 0) scale(0.5)', opacity: 0.92 },
+            { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${type === 'smoke' ? 2.1 : 1.7})`, opacity: 0 }
+          ], { duration, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+          anim.onfinish = () => el.remove();
+        } else {
+          setTimeout(() => el.remove(), duration);
+        }
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       3. 首屏 FIG 01 动态蓝图引擎：阻尼罗盘 + 真实地磁 + 曲柄连杆飞轮 + 滴落蒸馏
+    ------------------------------------------------------------------------- */
+    const fig01 = {
+      // 阻尼罗盘状态
+      compassCur: 0,
+      compassTarget: 0,
+      compassVel: 0,
+      isDragging: false,
+      liveMode: false,
+      liveReceived: false,
+      liveTimer: null,
+      liveHandler: null,
+      liveEventName: null,
+      // 蒸汽飞轮与蒸馏状态
+      flywheelRad: 0,
+      flywheelBoost: 0,
+      puffs: [],
+      puffTick: 0,
+      dropPhase: 0
+    };
+
+    function initFig01CompassTicks() {
+      const g = document.getElementById('compass-ticks');
+      if (!g) return;
+      let html = '';
+      for (let d = 0; d < 360; d += 10) {
+        const rad = (d - 90) * Math.PI / 180;
+        const r1 = d % 30 === 0 ? 39 : 42;
+        const r2 = 46;
+        const x1 = (r1 * Math.cos(rad)).toFixed(1);
+        const y1 = (r1 * Math.sin(rad)).toFixed(1);
+        const x2 = (r2 * Math.cos(rad)).toFixed(1);
+        const y2 = (r2 * Math.sin(rad)).toFixed(1);
+        const col = d === 0 ? '#5ea88c' : (d % 90 === 0 ? '#cfa45c' : 'rgba(142,163,184,0.45)');
+        html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${d % 30 === 0 ? 1.4 : 0.8}" />`;
+      }
+      g.innerHTML = html;
+    }
+
+    function formatAzimuth(deg) {
+      const n = ((Math.round(deg) % 360) + 360) % 360;
+      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      const dir = dirs[Math.round(n / 45) % 8];
+      return `${String(n).padStart(3, '0')}° ${dir}`;
+    }
+
+    function setCompassStatus(text, mode = 'sim') {
+      const bar = document.getElementById('compass-status-bar');
+      const txt = document.getElementById('compass-status-text');
+      if (!bar || !txt) return;
+      txt.textContent = text;
+      bar.classList.remove('is-warn', 'is-live');
+      if (mode === 'warn') bar.classList.add('is-warn');
+      if (mode === 'live') bar.classList.add('is-live');
+    }
+
+    function stopRealCompass(fallbackMsg = null) {
+      if (fig01.liveTimer) {
+        clearTimeout(fig01.liveTimer);
+        fig01.liveTimer = null;
+      }
+      if (fig01.liveHandler && fig01.liveEventName) {
+        window.removeEventListener(fig01.liveEventName, fig01.liveHandler);
+      }
+      fig01.liveMode = false;
+      fig01.liveReceived = false;
+      fig01.liveHandler = null;
+      fig01.liveEventName = null;
+
+      const btn = document.getElementById('btn-real-compass');
+      if (btn) {
+        btn.classList.remove('is-live');
+        btn.textContent = '🧭 启用真实罗盘';
+      }
+      if (fallbackMsg) {
+        setCompassStatus(fallbackMsg, 'warn');
+      } else {
+        setCompassStatus('仿真阻尼模式：可直接拖动罗盘指针拨转', 'sim');
+      }
+    }
+
+    async function toggleRealCompass() {
+      if (fig01.liveMode) {
+        stopRealCompass();
+        return;
+      }
+
+      const btn = document.getElementById('btn-real-compass');
+      const fallbackText = '当前环境未检测到磁力计或非 HTTPS，已切为手动拖拽仿真（部署 HTTPS 后在手机端可指真实磁北）';
+
+      // iOS 13+ 权限申请
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== 'granted') {
+            stopRealCompass('未授予方向传感器权限，已保持手动拖拽仿真模式');
+            return;
+          }
+        }
+      } catch (_) {
+        stopRealCompass(fallbackText);
+        return;
+      }
+
+      if (typeof DeviceOrientationEvent === 'undefined') {
+        stopRealCompass(fallbackText);
+        return;
+      }
+
+      fig01.liveMode = true;
+      fig01.liveReceived = false;
+      if (btn) {
+        btn.classList.add('is-live');
+        btn.textContent = '🧭 真实罗盘运行中';
+      }
+      setCompassStatus('正在监听设备磁力计数据...', 'live');
+
+      const eventName = 'ondeviceorientationabsolute' in window
+        ? 'deviceorientationabsolute'
+        : 'deviceorientation';
+
+      const handler = (e) => {
+        let heading = null;
+        if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
+          heading = e.webkitCompassHeading;
+        } else if (e.absolute === true && typeof e.alpha === 'number' && !Number.isNaN(e.alpha)) {
+          heading = (360 - e.alpha) % 360;
+        }
+        if (heading === null) return;
+
+        fig01.liveReceived = true;
+        if (fig01.liveTimer) {
+          clearTimeout(fig01.liveTimer);
+          fig01.liveTimer = null;
+        }
+
+        // 横竖屏方向补偿
+        const screenAngle = (screen.orientation && typeof screen.orientation.angle === 'number')
+          ? screen.orientation.angle
+          : (typeof window.orientation === 'number' ? window.orientation : 0);
+        const realHeading = (heading + screenAngle + 360) % 360;
+
+        // 指针反向旋转 -realHeading 锁定现实磁北
+        fig01.compassTarget = -realHeading;
+        setCompassStatus('真实磁北已锁定（含横竖屏补偿与阻尼防抖）', 'live');
+      };
+
+      fig01.liveEventName = eventName;
+      fig01.liveHandler = handler;
+      window.addEventListener(eventName, handler);
+
+      // 1.5 秒无绝对地磁数据则优雅降级
+      fig01.liveTimer = setTimeout(() => {
+        if (!fig01.liveReceived) {
+          stopRealCompass(fallbackText);
+        }
+      }, 1500);
+    }
+
+    function updateCompassFromPointer(e) {
+      const svg = document.getElementById('fig01-svg');
+      const hit = document.getElementById('compass-hit-area');
+      if (!svg || !hit) return;
+      const rect = hit.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const deg = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI + 90 + 360) % 360;
+      fig01.compassTarget = deg;
+    }
+
+    const compassHit = document.getElementById('compass-hit-area');
+    compassHit.addEventListener('pointerdown', e => {
+      if (fig01.liveMode) stopRealCompass();
+      fig01.isDragging = true;
+      updateCompassFromPointer(e);
+    });
+    window.addEventListener('pointermove', e => {
+      if (fig01.isDragging) updateCompassFromPointer(e);
+    });
+    window.addEventListener('pointerup', () => {
+      fig01.isDragging = false;
+    });
+
+    document.getElementById('btn-compass-nudge').addEventListener('click', () => {
+      if (fig01.liveMode) stopRealCompass();
+      fig01.compassVel += (Math.random() > 0.5 ? 1 : -1) * (14 + Math.random() * 12);
+      fig01.compassTarget = 0;
+    });
+    document.getElementById('btn-real-compass').addEventListener('click', toggleRealCompass);
+
+    function stepFig01Animation(ts) {
+      // 1) 液体阻尼罗盘物理更新（最短路径过零插值）
+      if (!fig01.liveMode && !fig01.isDragging) {
+        const idleSway = Math.sin(ts * 0.0014) * 2.2 + Math.sin(ts * 0.0031) * 0.8;
+        const delta = (((fig01.compassTarget + idleSway) - fig01.compassCur + 540) % 360) - 180;
+        fig01.compassVel = (fig01.compassVel + delta * 0.075) * 0.84;
+        fig01.compassCur = (fig01.compassCur + fig01.compassVel + 360) % 360;
+      } else {
+        const delta = ((fig01.compassTarget - fig01.compassCur + 540) % 360) - 180;
+        fig01.compassCur = (fig01.compassCur + delta * 0.16 + 360) % 360;
+        fig01.compassVel *= 0.8;
+      }
+
+      const needle = document.getElementById('hero-compass-needle');
+      if (needle) needle.setAttribute('transform', `rotate(${fig01.compassCur.toFixed(2)})`);
+      const readout = document.getElementById('compass-readout');
+      if (readout) {
+        const displayHeading = fig01.liveMode ? ((-fig01.compassCur) % 360 + 360) % 360 : fig01.compassCur;
+        readout.textContent = formatAzimuth(displayHeading);
+      }
+
+      // 2) 蒸汽飞轮 + 真实曲柄滑块连杆机构
+      const baseSpeed = 0.024 + (state.unlocked.size / TECH_NODES.length) * 0.032;
+      fig01.flywheelBoost *= 0.96;
+      fig01.flywheelRad += baseSpeed + fig01.flywheelBoost;
+
+      const r = 24;   // 曲柄半径
+      const L = 122;  // 连杆长度
+      const px = r * Math.cos(fig01.flywheelRad);
+      const py = r * Math.sin(fig01.flywheelRad);
+      // 活塞中心 X 坐标（滑块在 y=0 轴上）
+      const pistonX = px - Math.sqrt(Math.max(1, L * L - py * py));
+
+      const fw = document.getElementById('steam-flywheel');
+      const pin = document.getElementById('steam-crank-pin');
+      const rod = document.getElementById('steam-rod');
+      const piston = document.getElementById('steam-piston');
+
+      if (fw) fw.setAttribute('transform', `rotate(${(fig01.flywheelRad * 180 / Math.PI).toFixed(1)})`);
+      if (pin) {
+        pin.setAttribute('cx', px.toFixed(1));
+        pin.setAttribute('cy', py.toFixed(1));
+      }
+      if (rod) {
+        rod.setAttribute('x1', pistonX.toFixed(1));
+        rod.setAttribute('y1', '0');
+        rod.setAttribute('x2', px.toFixed(1));
+        rod.setAttribute('y2', py.toFixed(1));
+      }
+      if (piston) {
+        piston.setAttribute('x', (pistonX - 6).toFixed(1));
+      }
+
+      // 排气管间歇白汽
+      fig01.puffTick++;
+      if (fig01.puffTick % 42 === 0) {
+        fig01.puffs.push({ x: -103 + (Math.random() - 0.5) * 4, y: -52, r: 3.5, op: 0.48 });
+      }
+      const puffG = document.getElementById('steam-puffs');
+      if (puffG) {
+        fig01.puffs = fig01.puffs.filter(p => p.op > 0.02);
+        fig01.puffs.forEach(p => {
+          p.y -= 0.45;
+          p.x += 0.14;
+          p.r += 0.09;
+          p.op -= 0.008;
+        });
+        puffG.innerHTML = fig01.puffs.map(p =>
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="#e4edf5" opacity="${p.op.toFixed(2)}" />`
+        ).join('');
+      }
+
+      // 3) 玻璃曲颈甑缓慢凝结滴落液滴
+      fig01.dropPhase = (fig01.dropPhase + 0.012) % 1;
+      const dropEl = document.getElementById('distill-drop');
+      if (dropEl) {
+        if (fig01.dropPhase < 0.45) {
+          const grow = 0.8 + (fig01.dropPhase / 0.45) * 2.1;
+          dropEl.setAttribute('cy', (-2 + grow * 0.6).toFixed(1));
+          dropEl.setAttribute('r', grow.toFixed(2));
+          dropEl.setAttribute('opacity', '0.85');
+        } else {
+          const t = (fig01.dropPhase - 0.45) / 0.55;
+          const y = 0 + t * t * 28;
+          dropEl.setAttribute('cy', y.toFixed(1));
+          dropEl.setAttribute('r', '2.3');
+          dropEl.setAttribute('opacity', (1 - t * 0.8).toFixed(2));
+        }
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       4. 右侧常驻机械仪表：三齿轮精密咬合（24T / 12T / 18T）+ 压力表
+    ------------------------------------------------------------------------- */
+    const gearSys = {
+      angle: 0,
+      targetAngle: 0,
+      extraVel: 0,
+      lastScrollY: window.scrollY,
+      rpm: 0
+    };
+
+    function createGearPath(teeth, pitchR) {
+      const m = (2 * pitchR) / teeth;
+      const outerR = pitchR + 0.85 * m;
+      const rootR = pitchR - 1.05 * m;
+      let d = '';
+      const step = (Math.PI * 2) / teeth;
+
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.18;
+        const a2 = a0 + step * 0.32;
+        const a3 = a0 + step * 0.62;
+        const a4 = a0 + step * 0.76;
+        const pts = [
+          [Math.cos(a0) * rootR, Math.sin(a0) * rootR],
+          [Math.cos(a1) * rootR, Math.sin(a1) * rootR],
+          [Math.cos(a2) * outerR, Math.sin(a2) * outerR],
+          [Math.cos(a3) * outerR, Math.sin(a3) * outerR],
+          [Math.cos(a4) * rootR, Math.sin(a4) * rootR]
+        ];
+        d += (i === 0 ? `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)} ` : `L ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)} `);
+        for (let k = 1; k < pts.length; k++) {
+          d += `L ${pts[k][0].toFixed(2)} ${pts[k][1].toFixed(2)} `;
+        }
+      }
+      return d + 'Z';
+    }
+
+    function initGearTrain() {
+      const svg = document.getElementById('gear-svg');
+      const g1 = { id: 'gear-24', teeth: 24, r: 31.2, cx: 42, cy: 40, color: '#cfa45c' };
+      const g2 = { id: 'gear-12', teeth: 12, r: 15.6, cx: 42, cy: 40 + 46.8, color: '#8ea3b8' };
+      const g3 = { id: 'gear-18', teeth: 18, r: 23.4, cx: 42, cy: 40 + 46.8 + 39.0, color: '#68a4d8' };
+
+      svg.innerHTML = [g1, g2, g3].map(g => {
+        const d = createGearPath(g.teeth, g.r);
+        return `
+          <g transform="translate(${g.cx}, ${g.cy})">
+            <g id="${g.id}">
+              <path d="${d}" fill="rgba(19,32,46,0.92)" stroke="${g.color}" stroke-width="1.4" />
+              <circle r="${(g.r * 0.52).toFixed(1)}" fill="none" stroke="${g.color}" stroke-width="1" opacity="0.45" />
+              <line x1="${-g.r * 0.5}" y1="0" x2="${g.r * 0.5}" y2="0" stroke="${g.color}" stroke-width="1.2" opacity="0.55" />
+              <line x1="0" y1="${-g.r * 0.5}" x2="0" y2="${g.r * 0.5}" stroke="${g.color}" stroke-width="1.2" opacity="0.55" />
+              <circle r="${(g.r * 0.22).toFixed(1)}" fill="#0d1620" stroke="${g.color}" stroke-width="1.5" />
+            </g>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function kickGears(impulse) {
+      gearSys.extraVel += impulse;
+      if (impulse > 0) fig01.flywheelBoost = Math.min(0.09, fig01.flywheelBoost + 0.035);
+    }
+
+    function masterAnimationLoop(ts) {
+      // 右侧三齿轮滚动阻尼更新
+      const sy = window.scrollY;
+      const dy = sy - gearSys.lastScrollY;
+      gearSys.lastScrollY = sy;
+
+      gearSys.targetAngle += dy * 0.28 + gearSys.extraVel;
+      gearSys.extraVel *= 0.91;
+
+      const prev = gearSys.angle;
+      gearSys.angle += (gearSys.targetAngle - gearSys.angle) * 0.14;
+      gearSys.rpm = Math.abs(gearSys.angle - prev) * 10;
+
+      const g24 = document.getElementById('gear-24');
+      const g12 = document.getElementById('gear-12');
+      const g18 = document.getElementById('gear-18');
+      if (g24 && g12 && g18) {
+        const a1 = gearSys.angle;
+        const a2 = -a1 * 2 + 15;
+        const a3 = a1 * (4 / 3) + 10;
+        g24.setAttribute('transform', `rotate(${a1.toFixed(2)})`);
+        g12.setAttribute('transform', `rotate(${a2.toFixed(2)})`);
+        g18.setAttribute('transform', `rotate(${a3.toFixed(2)})`);
+      }
+
+      const rpmEl = document.getElementById('rpm-readout');
+      if (rpmEl) rpmEl.textContent = `${gearSys.rpm.toFixed(1)} RPM`;
+
+      // 首屏 FIG 01 动画
+      if (state.currentView === 'home') {
+        stepFig01Animation(ts);
+      }
+
+      requestAnimationFrame(masterAnimationLoop);
+    }
+
+    function updatePressureGauge(alarm = false) {
+      const pct = Math.round((state.unlocked.size / TECH_NODES.length) * 100);
+      const needle = document.getElementById('gauge-needle');
+      const pctEl = document.getElementById('gauge-pct-text');
+      const navCount = document.getElementById('nav-unlock-count');
+
+      if (navCount) navCount.textContent = state.unlocked.size;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+
+      if (needle) {
+        if (alarm) {
+          needle.classList.add('is-alarm');
+          setTimeout(() => {
+            needle.classList.remove('is-alarm');
+            needle.style.transform = `rotate(${-125 + (pct / 100) * 200}deg)`;
+          }, 950);
+        } else {
+          needle.classList.remove('is-alarm');
+          needle.style.transform = `rotate(${-125 + (pct / 100) * 200}deg)`;
+        }
+      }
+    }
+
+    document.getElementById('gear-box').addEventListener('click', () => kickGears(14));
+    document.getElementById('btn-manual-vent').addEventListener('click', e => {
+      emitParticles(e.currentTarget, 'steam', 16);
+      kickGears(18);
+    });
+
+    /* -------------------------------------------------------------------------
+       5. 渲染短剧劝退榜
+    ------------------------------------------------------------------------- */
+    function renderDebunk() {
+      const grid = document.getElementById('debunk-grid');
+      grid.innerHTML = DEBUNK_DATA.map((item, idx) => `
+        <article class="bp-card debunk-card" data-debunk-idx="${idx}">
+          <div class="debunk-head">
+            <h3 class="debunk-title">${item.title}</h3>
+            <div class="meta-tags">
+              <span class="meta-tag ${item.riskHigh ? 'risk-high' : ''}">${item.risk}</span>
+            </div>
+          </div>
+          <div class="debunk-tabs">
+            <button type="button" class="debunk-tab is-active" data-mode="drama">短剧怎么演</button>
+            <button type="button" class="debunk-tab" data-mode="truth">现实残酷真相</button>
+            <button type="button" class="debunk-tab" data-mode="alt">硬核替代方案</button>
+          </div>
+          <div class="debunk-body mode-drama">${item.drama}</div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('.debunk-card').forEach(card => {
+        const idx = Number(card.dataset.debunkIdx);
+        const body = card.querySelector('.debunk-body');
+        card.querySelectorAll('.debunk-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            const mode = tab.dataset.mode;
+            card.querySelectorAll('.debunk-tab').forEach(t => t.classList.toggle('is-active', t === tab));
+            body.className = `debunk-body mode-${mode}`;
+            body.textContent = DEBUNK_DATA[idx][mode];
+          });
+        });
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       6. 渲染 Stage 0 + 物化生三轨科技树 & 动态 SVG 贝塞尔依赖连线
+    ------------------------------------------------------------------------- */
+    function getUpstreamSet(nodeId, acc = new Set()) {
+      const node = nodeMap.get(nodeId);
+      if (!node) return acc;
+      node.prereqs.forEach(pid => {
+        if (!acc.has(pid)) {
+          acc.add(pid);
+          getUpstreamSet(pid, acc);
+        }
+      });
+      return acc;
+    }
+
+    function renderTechTree() {
+      const s0Col = document.getElementById('stage0-col');
+      const tracksCol = document.getElementById('tracks-col');
+      const upstream = getUpstreamSet(state.selectedId);
+
+      const makeNodeBtn = n => {
+        const isSel = n.id === state.selectedId;
+        const isUp = upstream.has(n.id);
+        const isUnl = state.unlocked.has(n.id);
+        return `
+          <button type="button" class="tech-node ${isSel ? 'is-selected' : ''} ${isUp ? 'is-upstream' : ''} ${isUnl ? 'is-unlocked' : ''}" data-node-id="${n.id}">
+            <div class="node-top">
+              <span class="node-id ${n.track}">${n.id}</span>
+              <span class="node-state">${isUnl ? '✓ 已解锁' : '未解锁'}</span>
+            </div>
+            <div class="node-name">${n.name}</div>
+          </button>
+        `;
+      };
+
+      s0Col.innerHTML = `<div class="mono" style="font-size:10.5px; color:var(--brass); margin-bottom:2px;">STAGE 00 // 起点</div>` + makeNodeBtn(nodeMap.get('S0'));
+
+      const tracks = [
+        { key: 'p', label: '物理与工程', sub: 'PHYSICS' },
+        { key: 'c', label: '化学与材料', sub: 'CHEM' },
+        { key: 'b', label: '生物与药学', sub: 'BIO/PHARM' }
+      ];
+
+      tracksCol.innerHTML = tracks.map(tr => {
+        const nodes = TECH_NODES.filter(n => n.track === tr.key);
+        return `
+          <div class="track-row">
+            <div class="track-badge ${tr.key}">
+              <span>${tr.label}</span>
+              <span style="font-size:9px; opacity:0.7;">${tr.sub}</span>
+            </div>
+            ${nodes.map(makeNodeBtn).join('')}
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.tech-node').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedId = btn.dataset.nodeId;
+          state.feedback = null;
+          renderTechTree();
+          renderInspector();
+        });
+      });
+
+      requestAnimationFrame(() => drawDependencyEdges());
+    }
+
+    function drawDependencyEdges(flashingSet = new Set()) {
+      const board = document.getElementById('tree-board');
+      const svg = document.getElementById('tree-svg-layer');
+      if (!board || !svg || state.currentView !== 'home') return;
+
+      const bRect = board.getBoundingClientRect();
+      if (bRect.width < 10) return;
+
+      const upstream = getUpstreamSet(state.selectedId);
+      const relevant = new Set(upstream);
+      relevant.add(state.selectedId);
+
+      let pathsHtml = '';
+      TECH_NODES.forEach(target => {
+        const tEl = board.querySelector(`[data-node-id="${target.id}"]`);
+        if (!tEl) return;
+        const tRect = tEl.getBoundingClientRect();
+        const x2 = tRect.left - bRect.left;
+        const y2 = tRect.top - bRect.top + tRect.height / 2;
+
+        target.prereqs.forEach(pid => {
+          const pEl = board.querySelector(`[data-node-id="${pid}"]`);
+          if (!pEl) return;
+          const pRect = pEl.getBoundingClientRect();
+          const x1 = pRect.right - bRect.left;
+          const y1 = pRect.top - bRect.top + pRect.height / 2;
+
+          const dx = Math.max(24, Math.abs(x2 - x1) * 0.5);
+          const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+
+          const edgeKey = `${pid}->${target.id}`;
+          let cls = 'dep-edge';
+          if (flashingSet.has(edgeKey)) cls += ' is-missing-flash';
+          else if (relevant.has(target.id) && relevant.has(pid)) cls += ' is-upstream';
+          else if (state.unlocked.has(pid) && state.unlocked.has(target.id)) cls += ' is-unlocked-link';
+
+          pathsHtml += `<path class="${cls}" d="${d}" />`;
+        });
+      });
+
+      svg.innerHTML = pathsHtml;
+    }
+
+    function renderInspector() {
+      const card = document.getElementById('inspector-card');
+      const node = nodeMap.get(state.selectedId);
+      const isUnl = state.unlocked.has(node.id);
+
+      const chipsHtml = node.prereqs.length === 0
+        ? `<span class="prereq-chip is-met">无前置依赖（起点节点）</span>`
+        : node.prereqs.map(pid => {
+            const pNode = nodeMap.get(pid);
+            const met = state.unlocked.has(pid);
+            return `<span class="prereq-chip ${met ? 'is-met' : 'is-miss'}">${met ? '✓' : '✕'} ${pid} ${pNode.name}</span>`;
+          }).join('');
+
+      const fbHtml = state.feedback
+        ? `<div class="inspector-feedback ${state.feedback.type}"><strong>${state.feedback.title}</strong><br />${state.feedback.text}</div>`
+        : '';
+
+      card.innerHTML = `
+        <div class="inspector-grid">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+              <span class="doc-badge">${node.id}</span>
+              <h3 style="font-size:18px;">${node.name}</h3>
+            </div>
+            <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.7;">${node.desc}</p>
+            <div class="prereq-chips">${chipsHtml}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${isUnl
+              ? `<button type="button" class="btn-unlock is-done" disabled>✓ 已解锁此节点</button>`
+              : `<button type="button" class="btn-unlock" id="btn-attempt-unlock">▶ 尝试研发</button>`
+            }
+            ${node.id === 'S0'
+              ? `<button type="button" class="btn-secondary" style="width:100%; justify-content:center; font-size:12px;" data-go-ch00>前往 #00 实操与定标实验室 →</button>`
+              : ''
+            }
+          </div>
+        </div>
+        ${fbHtml}
+      `;
+
+      card.querySelectorAll('[data-go-ch00]').forEach(b => b.addEventListener('click', () => navigateTo('chapter-00')));
+
+      const btn = document.getElementById('btn-attempt-unlock');
+      if (btn) {
+        btn.addEventListener('click', e => {
+          const missing = node.prereqs.filter(pid => !state.unlocked.has(pid));
+          if (missing.length > 0) {
+            state.feedback = {
+              type: 'fail',
+              title: `✕ 工艺链断裂 // 缺少前置：${missing.join('、')}`,
+              text: node.failMsg
+            };
+            card.classList.remove('is-shaking');
+            void card.offsetWidth;
+            card.classList.add('is-shaking');
+            emitParticles(e.currentTarget, 'smoke', 22);
+            updatePressureGauge(true);
+            kickGears(-14);
+
+            const flash = new Set(missing.map(pid => `${pid}->${node.id}`));
+            drawDependencyEdges(flash);
+            setTimeout(() => drawDependencyEdges(), 1100);
+            renderInspector();
+          } else {
+            state.unlocked.add(node.id);
+            state.feedback = {
+              type: 'success',
+              title: `✓ 研发成功 // ${node.id} ${node.name} 已归档`,
+              text: '前置产业链完备，工艺平稳落地！右侧压力表推进，传动齿轮与蒸汽飞轮加速。'
+            };
+            emitParticles(e.currentTarget, 'steam', 18);
+            updatePressureGauge(false);
+            kickGears(14);
+            saveProgress();
+            renderTechTree();
+            renderInspector();
+            renderChapters();
+          }
+        });
+      }
+    }
+
+    let resetConfirmTimer = null;
+    document.getElementById('btn-reset-tree').addEventListener('click', e => {
+      const btn = e.currentTarget;
+      if (btn.dataset.armed !== '1') {
+        btn.dataset.armed = '1';
+        btn.textContent = '⚠ 再次点击确认清空存档';
+        btn.style.borderColor = 'var(--rust)';
+        btn.style.color = 'var(--rust)';
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          btn.dataset.armed = '0';
+          btn.textContent = '↺ 重置进度';
+          btn.style.borderColor = '';
+          btn.style.color = '';
+        }, 3500);
+        return;
+      }
+
+      if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+      btn.dataset.armed = '0';
+      btn.textContent = '↺ 重置进度';
+      btn.style.borderColor = '';
+      btn.style.color = '';
+
+      state.unlocked.clear();
+      state.surveyChecked.clear();
+      state.labStats = { gnomonPassed: false, starPassed: false, bestGnomonError: null };
+      state.selectedId = 'B4';
+      state.feedback = null;
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch (_) {}
+      flashSavePill('已清空存档');
+      updatePressureGauge(false);
+      updateSurveyUI();
+      renderTechTree();
+      renderInspector();
+      renderChapters();
+      kickGears(-8);
+    });
+
+    /* -------------------------------------------------------------------------
+       7. 渲染手记目录与弹窗阅读器
+    ------------------------------------------------------------------------- */
+    function renderChapters() {
+      const grid = document.getElementById('chapters-grid');
+      grid.innerHTML = CHAPTERS.map((ch, idx) => {
+        let badgeHtml = ch.badge ? `<span class="doc-badge">${ch.badge}</span>` : `<span class="meta-tag">试读预览</span>`;
+        if (ch.num === '#00') {
+          if (state.unlocked.has('S0')) {
+            badgeHtml = `<span class="doc-badge" style="color:var(--track-b); border-color:rgba(94,168,140,0.55); background:var(--track-b-dim);">✓ S0 已完成</span>`;
+          } else if (state.labStats.gnomonPassed || state.labStats.starPassed) {
+            badgeHtml = `<span class="doc-badge">✓ 实验已通过 · 待点亮 S0</span>`;
+          }
+        }
+        return `
+        <article class="bp-card chapter-card ${ch.featured ? 'is-featured' : ''}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="chapter-num">${ch.num}</span>
+              ${badgeHtml}
+            </div>
+            <h3 style="font-size:16px; margin-bottom:8px;">${ch.title}</h3>
+            <p style="font-size:13px; color:var(--text-secondary); line-height:1.65;">${ch.summary}</p>
+          </div>
+          <div>
+            <button type="button" class="${ch.featured ? 'btn-primary' : 'btn-secondary'}" style="padding:8px 14px; font-size:12.5px;" data-ch-idx="${idx}">
+              ${ch.featured ? '阅读完整试读 &amp; 进入实验室 →' : '打开章节试读 →'}
+            </button>
+          </div>
+        </article>
+      `;
+      }).join('');
+
+      grid.querySelectorAll('[data-ch-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ch = CHAPTERS[Number(btn.dataset.chIdx)];
+          if (ch.featured) {
+            navigateTo('chapter-00');
+          } else {
+            document.getElementById('modal-ch-num').textContent = ch.num;
+            document.getElementById('modal-ch-title').textContent = ch.title;
+            document.getElementById('modal-ch-body').innerHTML = ch.content.map(p => `<p>${p}</p>`).join('');
+            document.getElementById('reader-modal').classList.remove('view-hidden');
+          }
+        });
+      });
+    }
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('reader-modal').classList.add('view-hidden');
+    });
+    document.getElementById('reader-modal').addEventListener('click', e => {
+      if (e.target.id === 'reader-modal') e.currentTarget.classList.add('view-hidden');
+    });
+
+    /* -------------------------------------------------------------------------
+       8. 双页面 SPA 路由 (#home <-> #chapter-00) 与侧边栏游标同步
+    ------------------------------------------------------------------------- */
+    function renderDockCursors(view) {
+      const rail = document.getElementById('dock-cursor-rail');
+      if (view === 'chapter-00') {
+        rail.innerHTML = `
+          <a href="#ch00-survive" class="cursor-item is-active" data-sec="ch00-survive"><span class="cursor-dot"></span><span>01 生存</span></a>
+          <a href="#ch00-lab" class="cursor-item" data-sec="ch00-lab"><span class="cursor-dot"></span><span>02 实验室</span></a>
+          <a href="#ch00-survey" class="cursor-item" data-sec="ch00-survey"><span class="cursor-dot"></span><span>03 摸底</span></a>
+        `;
+      } else {
+        rail.innerHTML = `
+          <a href="#hero" class="cursor-item is-active" data-sec="hero"><span class="cursor-dot"></span><span>00 总览</span></a>
+          <a href="#debunk" class="cursor-item" data-sec="debunk"><span class="cursor-dot"></span><span>01 劝退</span></a>
+          <a href="#tech-tree" class="cursor-item" data-sec="tech-tree"><span class="cursor-dot"></span><span>02 科技树</span></a>
+          <a href="#chapters" class="cursor-item" data-sec="chapters"><span class="cursor-dot"></span><span>03 手记</span></a>
+        `;
+      }
+    }
+
+    function updateActiveCursor() {
+      const ids = state.currentView === 'chapter-00'
+        ? ['ch00-survey', 'ch00-lab', 'ch00-survive']
+        : ['chapters', 'tech-tree', 'debunk', 'hero'];
+      let active = ids[ids.length - 1];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 220) {
+          active = id;
+          break;
+        }
+      }
+      document.querySelectorAll('.cursor-item').forEach(a => {
+        a.classList.toggle('is-active', a.dataset.sec === active);
+      });
+    }
+
+    function navigateTo(view, scrollTargetId = null) {
+      state.currentView = view;
+      const homeEl = document.getElementById('view-home');
+      const ch00El = document.getElementById('view-chapter-00');
+      const navHome = document.getElementById('nav-home-links');
+      const navCrumb = document.getElementById('nav-ch00-crumb');
+
+      if (view === 'chapter-00') {
+        homeEl.classList.add('view-hidden');
+        ch00El.classList.remove('view-hidden');
+        navHome.style.display = 'none';
+        navCrumb.classList.add('is-visible');
+        if (window.location.hash !== '#chapter-00') history.replaceState(null, '', '#chapter-00');
+        renderDockCursors('chapter-00');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        requestAnimationFrame(() => {
+          resizeShadowCanvas();
+          resizeStarCanvas();
+          updateActiveCursor();
+        });
+      } else {
+        ch00El.classList.add('view-hidden');
+        homeEl.classList.remove('view-hidden');
+        navHome.style.display = '';
+        navCrumb.classList.remove('is-visible');
+        if (window.location.hash === '#chapter-00') history.replaceState(null, '', '#home');
+        renderDockCursors('home');
+        requestAnimationFrame(() => {
+          drawDependencyEdges();
+          if (scrollTargetId) {
+            const t = document.getElementById(scrollTargetId);
+            if (t) t.scrollIntoView({ behavior: 'smooth' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          updateActiveCursor();
+        });
+      }
+      kickGears(8);
+    }
+
+    document.querySelectorAll('[data-go-ch00]').forEach(b => b.addEventListener('click', () => navigateTo('chapter-00')));
+    document.querySelectorAll('[data-go-home]').forEach(b => b.addEventListener('click', () => navigateTo('home')));
+    document.getElementById('brand-link').addEventListener('click', e => {
+      if (state.currentView === 'chapter-00') {
+        e.preventDefault();
+        navigateTo('home');
+      }
+    });
+
+    document.querySelectorAll('[data-lab-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.labTab;
+        document.querySelectorAll('[data-lab-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
+        document.getElementById('lab-pane-shadow').classList.toggle('view-hidden', tab !== 'shadow');
+        document.getElementById('lab-pane-star').classList.toggle('view-hidden', tab !== 'star');
+        requestAnimationFrame(() => {
+          if (tab === 'shadow') resizeShadowCanvas();
+          else resizeStarCanvas();
+        });
+      });
+    });
+
+    /* -------------------------------------------------------------------------
+       9. 实验一：真实 ENU 天文几何「立竿测影定方向模拟器」
+    ------------------------------------------------------------------------- */
+    const shadowLab = {
+      trueNorthDeg: 0,
+      latDeg: 36,
+      decDeg: 10,
+      startHour: 9.5,
+      elapsedMin: 0,
+      p1: null,
+      p2: null,
+      showCircle: false,
+      userNorthDeg: null,
+      dragging: false,
+      submitted: false,
+      streak: 0
+    };
+
+    const sCanvas = document.getElementById('shadow-canvas');
+    const sCtx = sCanvas.getContext('2d');
+
+    function resizeShadowCanvas() {
+      const wrap = sCanvas.parentElement;
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = window.devicePixelRatio || 1;
+      sCanvas.width = Math.round(rect.width * dpr);
+      sCanvas.height = Math.round(rect.height * dpr);
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawShadowScene();
+    }
+
+    function computeShadow(elapsedMin) {
+      const t = shadowLab.startHour + elapsedMin / 60;
+      const H = ((t - 12) * 15) * Math.PI / 180;
+      const phi = shadowLab.latDeg * Math.PI / 180;
+      const dec = shadowLab.decDeg * Math.PI / 180;
+
+      const E_sun = -Math.cos(dec) * Math.sin(H);
+      const N_sun = Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.sin(phi) * Math.cos(H);
+      const U_sun = Math.sin(dec) * Math.sin(phi) + Math.cos(dec) * Math.cos(phi) * Math.cos(H);
+
+      const safeU = Math.max(0.2, U_sun);
+      const stickH = 0.28;
+      let E_sh = -stickH * (E_sun / safeU);
+      let N_sh = -stickH * (N_sun / safeU);
+      const dist = Math.hypot(E_sh, N_sh);
+      if (dist > 0.78) {
+        E_sh = (E_sh / dist) * 0.78;
+        N_sh = (N_sh / dist) * 0.78;
+      }
+
+      const th = shadowLab.trueNorthDeg * Math.PI / 180;
+      const sx = E_sh * Math.cos(th) + N_sh * Math.sin(th);
+      const sy = E_sh * Math.sin(th) - N_sh * Math.cos(th);
+
+      const sn = Math.hypot(E_sun, N_sun) || 1;
+      const sunX = (E_sun / sn) * Math.cos(th) + (N_sun / sn) * Math.sin(th);
+      const sunY = (E_sun / sn) * Math.sin(th) - (N_sun / sn) * Math.cos(th);
+
+      return { x: sx, y: sy, r: Math.hypot(sx, sy), sunX, sunY };
+    }
+
+    function initShadowRound() {
+      shadowLab.trueNorthDeg = Math.floor(Math.random() * 360);
+      shadowLab.latDeg = 22 + Math.floor(Math.random() * 29);
+      shadowLab.decDeg = -22 + Math.floor(Math.random() * 45);
+      shadowLab.startHour = 8.6 + Math.random() * 3.6;
+      shadowLab.elapsedMin = 0;
+      shadowLab.p1 = null;
+      shadowLab.p2 = null;
+      shadowLab.showCircle = false;
+      shadowLab.userNorthDeg = null;
+      shadowLab.submitted = false;
+
+      document.getElementById('shadow-time-slider').value = 0;
+      document.getElementById('shadow-time-slider').disabled = true;
+      document.getElementById('btn-add-45').disabled = true;
+      document.getElementById('btn-add-90').disabled = true;
+      document.getElementById('btn-toggle-circle').disabled = true;
+      document.getElementById('btn-toggle-circle').classList.remove('is-toggle-on');
+      document.getElementById('btn-mark-p2').disabled = true;
+      document.getElementById('btn-mark-p1').disabled = false;
+      document.getElementById('shadow-angle-slider').disabled = true;
+      document.getElementById('btn-shadow-submit').disabled = true;
+      document.getElementById('shadow-audit-box').style.display = 'none';
+
+      updateShadowUI();
+      drawShadowScene();
+    }
+
+    function updateShadowUI() {
+      document.getElementById('shadow-time-label').textContent = `T + ${shadowLab.elapsedMin} 分钟`;
+      document.getElementById('sh-step-1').className = 'step-card ' + (shadowLab.p1 ? 'is-done' : 'is-current');
+      document.getElementById('sh-step-2').className = 'step-card ' + (shadowLab.p2 ? 'is-done' : (shadowLab.p1 ? 'is-current' : ''));
+      document.getElementById('sh-step-3').className = 'step-card ' + (shadowLab.submitted ? 'is-done' : (shadowLab.p2 ? 'is-current' : ''));
+
+      document.getElementById('sh-s1-tag').textContent = shadowLab.p1 ? '✓ 已打桩' : '待标记';
+      document.getElementById('sh-s2-tag').textContent = shadowLab.p2 ? `✓ 间隔 ${shadowLab.p2.min - shadowLab.p1.min} 分钟` : (shadowLab.p1 ? '推进时间中' : '需先标 P1');
+      document.getElementById('sh-s3-tag').textContent = shadowLab.userNorthDeg !== null ? `已指向 ${Math.round(shadowLab.userNorthDeg)}°` : (shadowLab.p2 ? '拖动外圈或滑块' : '需先标 P2');
+
+      const hint = document.getElementById('shadow-hint');
+      if (!shadowLab.p1) hint.textContent = '步骤 1：点击影尖打下木桩 P1（或点右侧按钮）';
+      else if (!shadowLab.p2) hint.textContent = '步骤 2：推进太阳时间后再点击新影尖打下 P2';
+      else if (!shadowLab.submitted) hint.textContent = '步骤 3：拖动圆盘外圈或角度滑块锁定正北，再提交审核';
+      else hint.textContent = '审核完成：绿色为真实罗盘，黄色为你判定的正北';
+    }
+
+    function drawShadowScene() {
+      const w = sCanvas.clientWidth, h = sCanvas.clientHeight;
+      if (!w || !h) return;
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.41;
+
+      sCtx.clearRect(0, 0, w, h);
+      sCtx.fillStyle = '#091018';
+      sCtx.fillRect(0, 0, w, h);
+
+      sCtx.save();
+      sCtx.beginPath();
+      sCtx.arc(cx, cy, R, 0, Math.PI * 2);
+      sCtx.fillStyle = '#13202e';
+      sCtx.fill();
+      sCtx.strokeStyle = 'rgba(207,164,92,0.45)';
+      sCtx.lineWidth = 1.5;
+      sCtx.stroke();
+      sCtx.clip();
+
+      sCtx.strokeStyle = 'rgba(142,163,184,0.1)';
+      sCtx.lineWidth = 1;
+      [0.33, 0.66].forEach(f => {
+        sCtx.beginPath();
+        sCtx.arc(cx, cy, R * f, 0, Math.PI * 2);
+        sCtx.stroke();
+      });
+      sCtx.beginPath();
+      sCtx.moveTo(cx - R, cy); sCtx.lineTo(cx + R, cy);
+      sCtx.moveTo(cx, cy - R); sCtx.lineTo(cx, cy + R);
+      sCtx.stroke();
+
+      if (shadowLab.showCircle && shadowLab.p1) {
+        sCtx.beginPath();
+        sCtx.arc(cx, cy, shadowLab.p1.r * R, 0, Math.PI * 2);
+        sCtx.strokeStyle = 'rgba(104,164,216,0.72)';
+        sCtx.setLineDash([5, 4]);
+        sCtx.lineWidth = 1.5;
+        sCtx.stroke();
+        sCtx.setLineDash([]);
+      }
+
+      const cur = computeShadow(shadowLab.elapsedMin);
+      const spx = cx + cur.sunX * R * 0.96, spy = cy + cur.sunY * R * 0.96;
+      const grad = sCtx.createRadialGradient(spx, spy, 2, spx, spy, 34);
+      grad.addColorStop(0, 'rgba(228,190,122,0.58)');
+      grad.addColorStop(1, 'rgba(228,190,122,0)');
+      sCtx.fillStyle = grad;
+      sCtx.beginPath();
+      sCtx.arc(spx, spy, 34, 0, Math.PI * 2);
+      sCtx.fill();
+
+      const tx = cx + cur.x * R, ty = cy + cur.y * R;
+      sCtx.beginPath();
+      sCtx.moveTo(cx, cy);
+      sCtx.lineTo(tx, ty);
+      sCtx.strokeStyle = 'rgba(5,9,14,0.88)';
+      sCtx.lineWidth = 7;
+      sCtx.lineCap = 'round';
+      sCtx.stroke();
+      sCtx.strokeStyle = 'rgba(142,163,184,0.45)';
+      sCtx.lineWidth = 1.5;
+      sCtx.stroke();
+
+      sCtx.beginPath();
+      sCtx.arc(tx, ty, 4.5, 0, Math.PI * 2);
+      sCtx.fillStyle = '#e4edf5';
+      sCtx.fill();
+
+      if (shadowLab.p1) {
+        const x1 = cx + shadowLab.p1.x * R, y1 = cy + shadowLab.p1.y * R;
+        if (shadowLab.p2) {
+          const x2 = cx + shadowLab.p2.x * R, y2 = cy + shadowLab.p2.y * R;
+          sCtx.beginPath();
+          sCtx.moveTo(x1, y1);
+          sCtx.lineTo(x2, y2);
+          sCtx.strokeStyle = '#cfa45c';
+          sCtx.setLineDash([5, 4]);
+          sCtx.lineWidth = 1.8;
+          sCtx.stroke();
+          sCtx.setLineDash([]);
+          drawStake(sCtx, x2, y2, 'P2');
+        }
+        drawStake(sCtx, x1, y1, 'P1');
+      }
+
+      sCtx.beginPath();
+      sCtx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+      sCtx.fillStyle = '#cfa45c';
+      sCtx.fill();
+      sCtx.strokeStyle = '#0d1620';
+      sCtx.lineWidth = 1.8;
+      sCtx.stroke();
+      sCtx.restore();
+
+      sCtx.strokeStyle = 'rgba(142,163,184,0.28)';
+      for (let d = 0; d < 360; d += 15) {
+        const rad = (d - 90) * Math.PI / 180;
+        const r1 = R + 2, r2 = d % 45 === 0 ? R + 10 : R + 5;
+        sCtx.beginPath();
+        sCtx.moveTo(cx + r1 * Math.cos(rad), cy + r1 * Math.sin(rad));
+        sCtx.lineTo(cx + r2 * Math.cos(rad), cy + r2 * Math.sin(rad));
+        sCtx.stroke();
+      }
+
+      if (shadowLab.submitted) {
+        const nRad = (shadowLab.trueNorthDeg - 90) * Math.PI / 180;
+        [
+          { t: 'N', o: 0, c: '#5ea88c' },
+          { t: 'E', o: 90, c: '#8ea3b8' },
+          { t: 'S', o: 180, c: '#8ea3b8' },
+          { t: 'W', o: 270, c: '#8ea3b8' }
+        ].forEach(lb => {
+          const a = (shadowLab.trueNorthDeg + lb.o - 90) * Math.PI / 180;
+          sCtx.fillStyle = lb.c;
+          sCtx.font = 'bold 12px JetBrains Mono, monospace';
+          sCtx.textAlign = 'center';
+          sCtx.textBaseline = 'middle';
+          sCtx.fillText(lb.t, cx + (R + 20) * Math.cos(a), cy + (R + 20) * Math.sin(a));
+        });
+
+        sCtx.beginPath();
+        sCtx.moveTo(cx, cy);
+        sCtx.lineTo(cx + R * 0.96 * Math.cos(nRad), cy + R * 0.96 * Math.sin(nRad));
+        sCtx.strokeStyle = '#5ea88c';
+        sCtx.lineWidth = 2.6;
+        sCtx.stroke();
+
+        if (shadowLab.userNorthDeg !== null) {
+          let diff = ((shadowLab.userNorthDeg - shadowLab.trueNorthDeg + 540) % 360) - 180;
+          sCtx.beginPath();
+          sCtx.moveTo(cx, cy);
+          sCtx.arc(cx, cy, R * 0.55, nRad, nRad + diff * Math.PI / 180, diff < 0);
+          sCtx.closePath();
+          sCtx.fillStyle = Math.abs(diff) <= 20 ? 'rgba(94,168,140,0.22)' : 'rgba(201,91,78,0.24)';
+          sCtx.fill();
+        }
+      }
+
+      if (shadowLab.userNorthDeg !== null) {
+        const uRad = (shadowLab.userNorthDeg - 90) * Math.PI / 180;
+        const ux = cx + (R + 4) * Math.cos(uRad), uy = cy + (R + 4) * Math.sin(uRad);
+        sCtx.beginPath();
+        sCtx.moveTo(cx, cy);
+        sCtx.lineTo(ux, uy);
+        sCtx.strokeStyle = '#cfa45c';
+        sCtx.lineWidth = 2.4;
+        sCtx.stroke();
+        sCtx.beginPath();
+        sCtx.arc(ux, uy, 6, 0, Math.PI * 2);
+        sCtx.fillStyle = '#cfa45c';
+        sCtx.fill();
+      }
+    }
+
+    function drawStake(ctx, x, y, label) {
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#cfa45c';
+      ctx.fill();
+      ctx.fillStyle = '#e4be7a';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.fillText(label, x + 7, y - 5);
+    }
+
+    function markShadowStake(n) {
+      const cur = computeShadow(shadowLab.elapsedMin);
+      if (n === 1) {
+        shadowLab.p1 = { x: cur.x, y: cur.y, r: cur.r, min: shadowLab.elapsedMin };
+        document.getElementById('btn-mark-p1').disabled = true;
+        document.getElementById('shadow-time-slider').disabled = false;
+        document.getElementById('btn-add-45').disabled = false;
+        document.getElementById('btn-add-90').disabled = false;
+        document.getElementById('btn-toggle-circle').disabled = false;
+        document.getElementById('btn-mark-p2').disabled = false;
+      } else {
+        if (shadowLab.elapsedMin <= shadowLab.p1.min) {
+          shadowLab.elapsedMin = Math.min(240, shadowLab.p1.min + 45);
+          document.getElementById('shadow-time-slider').value = shadowLab.elapsedMin;
+        }
+        const cur2 = computeShadow(shadowLab.elapsedMin);
+        shadowLab.p2 = { x: cur2.x, y: cur2.y, r: cur2.r, min: shadowLab.elapsedMin };
+        document.getElementById('btn-mark-p2').disabled = true;
+        document.getElementById('shadow-angle-slider').disabled = false;
+        if (shadowLab.userNorthDeg === null) {
+          shadowLab.userNorthDeg = 0;
+          document.getElementById('shadow-angle-slider').value = 0;
+          document.getElementById('btn-shadow-submit').disabled = false;
+        }
+      }
+      kickGears(4);
+      updateShadowUI();
+      drawShadowScene();
+    }
+
+    function handleShadowPointer(e, isMove) {
+      if (shadowLab.submitted) return;
+      const rect = sCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const cx = rect.width / 2, cy = rect.height / 2, R = Math.min(rect.width, rect.height) * 0.41;
+
+      if (!shadowLab.p1 && !isMove) {
+        const cur = computeShadow(shadowLab.elapsedMin);
+        if (Math.hypot(x - (cx + cur.x * R), y - (cy + cur.y * R)) < 30) markShadowStake(1);
+        return;
+      }
+      if (shadowLab.p1 && !shadowLab.p2 && !isMove) {
+        const cur = computeShadow(shadowLab.elapsedMin);
+        if (shadowLab.elapsedMin > shadowLab.p1.min && Math.hypot(x - (cx + cur.x * R), y - (cy + cur.y * R)) < 30) {
+          markShadowStake(2);
+        }
+        return;
+      }
+      if (shadowLab.p2) {
+        const deg = Math.round((Math.atan2(y - cy, x - cx) * 180 / Math.PI + 90 + 360) % 360);
+        shadowLab.userNorthDeg = deg;
+        document.getElementById('shadow-angle-slider').value = deg;
+        document.getElementById('btn-shadow-submit').disabled = false;
+        updateShadowUI();
+        drawShadowScene();
+      }
+    }
+
+    sCanvas.addEventListener('pointerdown', e => {
+      if (shadowLab.p2 && !shadowLab.submitted) shadowLab.dragging = true;
+      handleShadowPointer(e, false);
+    });
+    sCanvas.addEventListener('pointermove', e => { if (shadowLab.dragging) handleShadowPointer(e, true); });
+    window.addEventListener('pointerup', () => { shadowLab.dragging = false; });
+
+    document.getElementById('btn-mark-p1').addEventListener('click', () => markShadowStake(1));
+    document.getElementById('btn-mark-p2').addEventListener('click', () => markShadowStake(2));
+    document.getElementById('shadow-time-slider').addEventListener('input', e => {
+      shadowLab.elapsedMin = Number(e.target.value);
+      updateShadowUI();
+      drawShadowScene();
+    });
+    document.getElementById('btn-add-45').addEventListener('click', () => {
+      shadowLab.elapsedMin = Math.min(240, shadowLab.elapsedMin + 45);
+      document.getElementById('shadow-time-slider').value = shadowLab.elapsedMin;
+      updateShadowUI();
+      drawShadowScene();
+    });
+    document.getElementById('btn-add-90').addEventListener('click', () => {
+      shadowLab.elapsedMin = Math.min(240, shadowLab.elapsedMin + 90);
+      document.getElementById('shadow-time-slider').value = shadowLab.elapsedMin;
+      updateShadowUI();
+      drawShadowScene();
+    });
+    document.getElementById('btn-toggle-circle').addEventListener('click', e => {
+      shadowLab.showCircle = !shadowLab.showCircle;
+      e.currentTarget.classList.toggle('is-toggle-on', shadowLab.showCircle);
+      drawShadowScene();
+    });
+    document.getElementById('shadow-angle-slider').addEventListener('input', e => {
+      shadowLab.userNorthDeg = Number(e.target.value);
+      document.getElementById('btn-shadow-submit').disabled = false;
+      updateShadowUI();
+      drawShadowScene();
+    });
+    document.getElementById('btn-shadow-new').addEventListener('click', initShadowRound);
+
+    document.getElementById('btn-shadow-submit').addEventListener('click', e => {
+      if (shadowLab.userNorthDeg === null || !shadowLab.p2) return;
+      shadowLab.submitted = true;
+      document.getElementById('btn-shadow-submit').disabled = true;
+      document.getElementById('shadow-angle-slider').disabled = true;
+
+      let diff = ((shadowLab.userNorthDeg - shadowLab.trueNorthDeg + 540) % 360) - 180;
+      const err = Math.abs(diff);
+      const dt = shadowLab.p2.min - shadowLab.p1.min;
+      const box = document.getElementById('shadow-audit-box');
+
+      let cls = 'pass', title = '', msg = '';
+      if (err <= 8) {
+        shadowLab.streak++;
+        state.labStats.gnomonPassed = true;
+        if (state.labStats.bestGnomonError === null || err < state.labStats.bestGnomonError) {
+          state.labStats.bestGnomonError = Number(err.toFixed(1));
+        }
+        title = `✓ 工程审核通过 // 误差仅 ${err.toFixed(1)}°`;
+        msg = '精准定北！你正确利用了影子自西向东的规律并做出了垂直正北线，这个精度已足够指导后续建窑与绘图。';
+        emitParticles(e.currentTarget, 'steam', 16);
+        kickGears(12);
+        markSurveyDone('orient');
+        saveProgress();
+        renderChapters();
+      } else if (err <= 20) {
+        cls = 'warn';
+        shadowLab.streak++;
+        state.labStats.gnomonPassed = true;
+        if (state.labStats.bestGnomonError === null || err < state.labStats.bestGnomonError) {
+          state.labStats.bestGnomonError = Number(err.toFixed(1));
+        }
+        title = `✓ 合格通过（存在轻度偏角）// 误差 ${err.toFixed(1)}°`;
+        msg = '大方向正确，但非二分日的影尖轨迹是微弯的双曲线，若 P1 与 P2 未关于正午对称会产生几度偏斜。下次可开启「等影圆辅助圈」消除误差。';
+        emitParticles(e.currentTarget, 'steam', 12);
+        kickGears(8);
+        markSurveyDone('orient');
+        saveProgress();
+        renderChapters();
+      } else if (err >= 150) {
+        cls = 'fail';
+        shadowLab.streak = 0;
+        title = `✕ 严重翻车：南北完全颠倒 // 误差 ${err.toFixed(1)}°`;
+        msg = '你把正南当成了正北！太阳自东向西运行，地面影子必然从西向东移动，因此 P1 是西、P2 是东。北半球左脚踩 P1、右脚踩 P2，面朝方向才是正北。';
+        emitParticles(e.currentTarget, 'smoke', 22);
+        updatePressureGauge(true);
+        kickGears(-12);
+      } else if (err >= 65 && err <= 115) {
+        cls = 'fail';
+        shadowLab.streak = 0;
+        title = `✕ 轴线混淆：把东西线当成了南北线 // 误差 ${err.toFixed(1)}°`;
+        msg = '你的箭头顺着 P1 → P2 连线指向了东或西！请记住：P1—P2 连线本身是东西轴，必须做它的 90° 垂线才能指向正北。';
+        emitParticles(e.currentTarget, 'smoke', 20);
+        updatePressureGauge(true);
+        kickGears(-10);
+      } else {
+        cls = 'fail';
+        shadowLab.streak = 0;
+        title = `✕ 方位偏差过大 // 误差 ${err.toFixed(1)}°`;
+        msg = '请对比画布上揭晓的绿色真实罗盘，重新核对 P1（西）到 P2（东）的 90° 垂线方向。';
+        emitParticles(e.currentTarget, 'smoke', 18);
+        updatePressureGauge(true);
+        kickGears(-8);
+      }
+
+      if (dt < 30) {
+        msg += ` 【短基线警告】两次打桩仅间隔 ${dt} 分钟，影尖位移过短会剧烈放大画线误差。`;
+      }
+
+      const hInt = Math.floor(shadowLab.startHour);
+      const mInt = Math.round((shadowLab.startHour - hInt) * 60);
+      document.getElementById('shadow-streak').textContent = shadowLab.streak;
+      box.className = `audit-box ${cls}`;
+      box.innerHTML = `
+        <div class="audit-title">${title}</div>
+        <div>${msg}</div>
+        <div class="site-archive">
+          <div>隐藏纬度<b>${shadowLab.latDeg}° N</b></div>
+          <div>初始太阳时<b>${String(hInt).padStart(2,'0')}:${String(mInt).padStart(2,'0')}</b></div>
+          <div>太阳赤纬<b>${shadowLab.decDeg > 0 ? '+' : ''}${shadowLab.decDeg}°</b></div>
+        </div>
+      `;
+      box.style.display = 'block';
+      updateShadowUI();
+      drawShadowScene();
+    });
+
+    /* -------------------------------------------------------------------------
+       10. 实验二：夜间「北斗指极与铅垂象限仪测纬」
+    ------------------------------------------------------------------------- */
+    const starLab = {
+      rotDeg: 0,
+      trueLat: 36,
+      stars: [],
+      picked: null,
+      submitted: false,
+      streak: 0
+    };
+
+    const stCanvas = document.getElementById('star-canvas');
+    const stCtx = stCanvas.getContext('2d');
+
+    function resizeStarCanvas() {
+      const wrap = stCanvas.parentElement;
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = window.devicePixelRatio || 1;
+      stCanvas.width = Math.round(rect.width * dpr);
+      stCanvas.height = Math.round(rect.height * dpr);
+      stCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawStarScene();
+    }
+
+    function drawQuadrantSVG(latDeg) {
+      const svg = document.getElementById('quadrant-svg');
+      svg.innerHTML = `
+        <g transform="translate(110, 20)">
+          <g transform="rotate(${-latDeg})">
+            <rect x="-4" y="-4" width="96" height="8" rx="3" fill="#192a3b" stroke="#cfa45c" stroke-width="1.4" />
+            <path d="M 0 0 L 82 0 A 82 82 0 0 1 0 82 Z" fill="rgba(104,164,216,0.08)" stroke="rgba(142,163,184,0.45)" stroke-width="1.2" />
+            <text x="68" y="16" fill="#8ea3b8" font-family="JetBrains Mono, monospace" font-size="8">90°</text>
+            <text x="8" y="76" fill="#5ea88c" font-family="JetBrains Mono, monospace" font-size="8">0°</text>
+          </g>
+          <line x1="0" y1="0" x2="0" y2="92" stroke="#e4be7a" stroke-width="1.6" stroke-dasharray="3 2" />
+          <polygon points="0,98 -4,90 4,90" fill="#cfa45c" />
+          <circle cx="0" cy="0" r="3.5" fill="#cfa45c" />
+          <text x="12" y="96" fill="#cfa45c" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">仰角读数: ${latDeg}°</text>
+        </g>
+      `;
+    }
+
+    function initStarRound() {
+      starLab.rotDeg = Math.floor(Math.random() * 360);
+      starLab.trueLat = 22 + Math.floor(Math.random() * 31);
+      starLab.picked = null;
+      starLab.submitted = false;
+
+      const rad = starLab.rotDeg * Math.PI / 180;
+      const rot = (x, y) => ({ x: x * Math.cos(rad) - y * Math.sin(rad), y: x * Math.sin(rad) + y * Math.cos(rad) });
+
+      const rawDipper = [
+        { x: 0.00, y: 0.34 }, { x: 0.00, y: 0.43 },
+        { x: 0.12, y: 0.47 }, { x: 0.14, y: 0.37 },
+        { x: 0.25, y: 0.34 }, { x: 0.35, y: 0.30 }, { x: 0.46, y: 0.33 }
+      ];
+      const rawCass = [
+        { x: -0.26, y: -0.32 }, { x: -0.15, y: -0.40 }, { x: -0.04, y: -0.34 },
+        { x: 0.07, y: -0.42 }, { x: 0.18, y: -0.33 }
+      ];
+      const ox = (Math.random() - 0.5) * 0.24, oy = (Math.random() - 0.5) * 0.24;
+
+      starLab.stars = [{ x: ox, y: oy, r: 4.2, type: 'polaris' }];
+      rawDipper.forEach((s, i) => {
+        const p = rot(s.x, s.y);
+        starLab.stars.push({ x: ox + p.x, y: oy + p.y, r: i < 2 ? 4.0 : 3.3, type: 'dipper' });
+      });
+      rawCass.forEach(s => {
+        const p = rot(s.x, s.y);
+        starLab.stars.push({ x: ox + p.x, y: oy + p.y, r: 3.1, type: 'cass' });
+      });
+      for (let i = 0; i < 45; i++) {
+        const a = Math.random() * Math.PI * 2, d = 0.12 + Math.random() * 0.8;
+        starLab.stars.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, r: 1.3 + Math.random() * 1.5, type: 'bg' });
+      }
+
+      drawQuadrantSVG(starLab.trueLat);
+      document.getElementById('star-pick-tag').textContent = '未选择';
+      document.getElementById('btn-star-submit').disabled = true;
+      document.getElementById('star-audit-box').style.display = 'none';
+      drawStarScene();
+    }
+
+    function drawStarScene() {
+      const w = stCanvas.clientWidth, h = stCanvas.clientHeight;
+      if (!w || !h) return;
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.45;
+
+      stCtx.clearRect(0, 0, w, h);
+      stCtx.fillStyle = '#090f17';
+      stCtx.fillRect(0, 0, w, h);
+
+      stCtx.strokeStyle = 'rgba(142,163,184,0.09)';
+      [0.33, 0.66, 0.96].forEach(f => {
+        stCtx.beginPath();
+        stCtx.arc(cx, cy, R * f, 0, Math.PI * 2);
+        stCtx.stroke();
+      });
+
+      const dipper = starLab.stars.filter(s => s.type === 'dipper');
+      stCtx.beginPath();
+      dipper.forEach((s, i) => {
+        const px = cx + s.x * R, py = cy + s.y * R;
+        if (i === 0) stCtx.moveTo(px, py); else stCtx.lineTo(px, py);
+      });
+      stCtx.lineTo(cx + dipper[3].x * R, cy + dipper[3].y * R);
+      stCtx.strokeStyle = 'rgba(104,164,216,0.34)';
+      stCtx.lineWidth = 1.2;
+      stCtx.stroke();
+
+      const cass = starLab.stars.filter(s => s.type === 'cass');
+      stCtx.beginPath();
+      cass.forEach((s, i) => {
+        const px = cx + s.x * R, py = cy + s.y * R;
+        if (i === 0) stCtx.moveTo(px, py); else stCtx.lineTo(px, py);
+      });
+      stCtx.strokeStyle = 'rgba(142,163,184,0.22)';
+      stCtx.stroke();
+
+      if (starLab.submitted) {
+        const pol = starLab.stars[0];
+        stCtx.beginPath();
+        stCtx.moveTo(cx + dipper[1].x * R, cy + dipper[1].y * R);
+        stCtx.lineTo(cx + pol.x * R, cy + pol.y * R);
+        stCtx.strokeStyle = '#cfa45c';
+        stCtx.setLineDash([5, 4]);
+        stCtx.lineWidth = 2;
+        stCtx.stroke();
+        stCtx.setLineDash([]);
+
+        stCtx.beginPath();
+        stCtx.arc(cx + pol.x * R, cy + pol.y * R, 11, 0, Math.PI * 2);
+        stCtx.strokeStyle = '#5ea88c';
+        stCtx.lineWidth = 2.2;
+        stCtx.stroke();
+      }
+
+      starLab.stars.forEach(s => {
+        stCtx.beginPath();
+        stCtx.arc(cx + s.x * R, cy + s.y * R, s.r, 0, Math.PI * 2);
+        stCtx.fillStyle = s.type === 'bg' ? 'rgba(200,218,236,0.62)' : '#eef5fc';
+        stCtx.fill();
+      });
+
+      if (starLab.picked) {
+        stCtx.beginPath();
+        stCtx.arc(cx + starLab.picked.x * R, cy + starLab.picked.y * R, 10, 0, Math.PI * 2);
+        stCtx.strokeStyle = '#cfa45c';
+        stCtx.lineWidth = 2;
+        stCtx.stroke();
+      }
+    }
+
+    stCanvas.addEventListener('pointerdown', e => {
+      if (starLab.submitted) return;
+      const rect = stCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const cx = rect.width / 2, cy = rect.height / 2, R = Math.min(rect.width, rect.height) * 0.45;
+      let best = null, minD = 26;
+      starLab.stars.forEach(s => {
+        const d = Math.hypot(x - (cx + s.x * R), y - (cy + s.y * R));
+        if (d < minD) { minD = d; best = s; }
+      });
+      if (best) {
+        starLab.picked = best;
+        document.getElementById('star-pick-tag').textContent = '已锁定星点';
+        document.getElementById('btn-star-submit').disabled = false;
+        drawStarScene();
+      }
+    });
+
+    document.getElementById('star-lat-slider').addEventListener('input', e => {
+      document.getElementById('star-lat-val').textContent = `${e.target.value}° N`;
+    });
+    document.getElementById('btn-star-new').addEventListener('click', initStarRound);
+
+    document.getElementById('btn-star-submit').addEventListener('click', e => {
+      if (!starLab.picked) return;
+      starLab.submitted = true;
+      document.getElementById('btn-star-submit').disabled = true;
+      const uLat = Number(document.getElementById('star-lat-slider').value);
+      const latErr = Math.abs(uLat - starLab.trueLat);
+      const isPol = starLab.picked.type === 'polaris';
+      const box = document.getElementById('star-audit-box');
+
+      if (isPol && latErr <= 2) {
+        starLab.streak++;
+        state.labStats.starPassed = true;
+        box.className = 'audit-box pass';
+        box.innerHTML = `<div class="audit-title">✓ 夜间定北与测纬双项通过</div><div>你精准找到了北极星，并正确读出了象限仪仰角（真实纬度 ${starLab.trueLat}°N，你的读数 ${uLat}°N）。</div>`;
+        emitParticles(e.currentTarget, 'steam', 16);
+        kickGears(10);
+        markSurveyDone('orient');
+        saveProgress();
+        renderChapters();
+      } else {
+        starLab.streak = 0;
+        let msg = '';
+        if (!isPol) {
+          msg += starLab.picked.type === 'dipper'
+            ? '你点中了北斗七星本身，需要顺着勺口两星（天璇→天枢）向外延长 5 倍距离。'
+            : (starLab.picked.type === 'cass' ? '你误点了仙后座（W形），北极星在北斗与仙后座连线中间。' : '你点中了背景杂星，请对照黄铜虚线重新确认 5 倍延长线。');
+        }
+        if (latErr > 2) {
+          const compErr = Math.abs(uLat - (90 - starLab.trueLat));
+          msg += compErr <= 3
+            ? ` 你把象限仪余角（90°-φ = ${90 - starLab.trueLat}°）当成了纬度！北极星地平仰角本身（${starLab.trueLat}°）才等于当地北纬度数。`
+            : ` 纬度读数偏差 ${latErr}°，象限仪仰角 ${starLab.trueLat}° 直接对应约 ${starLab.trueLat}°N。`;
+        }
+        box.className = 'audit-box fail';
+        box.innerHTML = `<div class="audit-title">✕ 夜间定标未通过</div><div>${msg}</div>`;
+        emitParticles(e.currentTarget, 'smoke', 20);
+        updatePressureGauge(true);
+        kickGears(-8);
+      }
+      document.getElementById('star-streak').textContent = starLab.streak;
+      box.style.display = 'block';
+      drawStarScene();
+    });
+
+    /* -------------------------------------------------------------------------
+       11. 模块 04 勘探清单与一键点亮 S0
+    ------------------------------------------------------------------------- */
+    function updateSurveyUI() {
+      document.querySelectorAll('#survey-checklist .check-item').forEach(btn => {
+        const done = state.surveyChecked.has(btn.dataset.check);
+        btn.classList.toggle('is-checked', done);
+        btn.querySelector('.check-box').textContent = done ? '✓' : '';
+      });
+    }
+    function markSurveyDone(k) {
+      state.surveyChecked.add(k);
+      updateSurveyUI();
+      saveProgress();
+    }
+    document.querySelectorAll('#survey-checklist .check-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.check;
+        if (state.surveyChecked.has(k)) state.surveyChecked.delete(k);
+        else state.surveyChecked.add(k);
+        updateSurveyUI();
+        saveProgress();
+      });
+    });
+
+    document.getElementById('btn-complete-s0').addEventListener('click', e => {
+      state.unlocked.add('S0');
+      state.selectedId = 'S0';
+      state.feedback = {
+        type: 'success',
+        title: '✓ STAGE 00 COMPLETE // 落地定标已归档',
+        text: '你已完成 #00 落地前 72 小时勘探，S0 节点已点亮！现在可以正式沿着物理、化学、生物三条轨道推进工业革命。'
+      };
+      emitParticles(e.currentTarget, 'steam', 20);
+      updatePressureGauge(false);
+      saveProgress();
+      renderTechTree();
+      renderInspector();
+      renderChapters();
+      navigateTo('home', 'tech-tree');
+    });
+
+    /* -------------------------------------------------------------------------
+       12. 全局事件监听与启动初始化
+    ------------------------------------------------------------------------- */
+    window.addEventListener('scroll', updateActiveCursor, { passive: true });
+    window.addEventListener('resize', () => {
+      if (state.currentView === 'home') drawDependencyEdges();
+      else {
+        resizeShadowCanvas();
+        resizeStarCanvas();
+      }
+    });
+
+    initFig01CompassTicks();
+    initGearTrain();
+    loadProgress();
+    updatePressureGauge(false);
+    renderDebunk();
+    renderTechTree();
+    renderInspector();
+    renderChapters();
+    renderDockCursors('home');
+    initShadowRound();
+    initStarRound();
+    updateSurveyUI();
+
+    if (window.location.hash === '#chapter-00') {
+      navigateTo('chapter-00');
+    } else {
+      updateActiveCursor();
+    }
+    requestAnimationFrame(masterAnimationLoop);
+  </script>
+</body>
+</html>
