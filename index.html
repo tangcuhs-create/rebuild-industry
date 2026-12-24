@@ -1340,6 +1340,23 @@
       font-weight: 700;
     }
 
+    .pill-btn.is-reset {
+      border-color: rgba(176, 198, 220, 0.24);
+      color: var(--text-sub);
+    }
+
+    .pill-btn.is-reset:hover {
+      border-color: var(--brass-line-strong);
+      color: var(--text-main);
+    }
+
+    .pill-btn.is-reset.is-armed {
+      border-color: var(--rust-line);
+      background: rgba(96, 30, 32, 0.72);
+      color: #f3a196;
+      box-shadow: 0 0 0 1px rgba(210, 98, 85, 0.3);
+    }
+
     .choice-card.is-wrong {
       border-color: var(--rust-line);
       background: rgba(68, 26, 28, 0.46);
@@ -2495,6 +2512,10 @@
         <span>科技树</span>
         <span class="mono" id="top-tree-count" style="opacity:0.85;">0/13</span>
       </button>
+      <button type="button" class="pill-btn is-reset" id="btn-top-reset" title="重置全部进度与选择">
+        <span>↺</span>
+        <span id="top-reset-label">重置</span>
+      </button>
     </div>
   </header>
 
@@ -3601,10 +3622,10 @@
       grid.innerHTML = STAGE1_CHOICES.map(c => {
         const triedWrong = app.wrongTried.has(c.id);
         const passedRight = c.isCorrect && app.stage1Passed;
-        const badge = c.isCorrect
-          ? (passedRight ? '✓ 正确选择' : '★ 唯一靠谱')
-          : (triedWrong ? '✕ 已踩坑' : '点击尝试');
-        const extraCls = c.isCorrect ? 'is-brass-highlight' : (triedWrong ? 'is-wrong' : '');
+        const badge = passedRight
+          ? '✓ 已通关'
+          : (triedWrong ? '✕ 已踩坑' : '点击选择');
+        const extraCls = triedWrong ? 'is-wrong' : '';
 
         return `
           <button type="button" class="choice-card ${c.pos || ''} ${extraCls} ${passedRight ? 'is-right' : ''}" data-cid="${c.id}">
@@ -4517,28 +4538,7 @@
 
     document.getElementById('btn-open-tree').addEventListener('click', openTreeModal);
 
-    let resetArmed = false;
-    let resetTimer = null;
-    document.getElementById('btn-reset-save').addEventListener('click', e => {
-      const btn = e.currentTarget;
-      if (!resetArmed) {
-        resetArmed = true;
-        btn.textContent = '⚠ 再次点击确认清空';
-        btn.style.color = '#f08a7e';
-        btn.style.borderColor = 'var(--rust-line)';
-        resetTimer = setTimeout(() => {
-          resetArmed = false;
-          btn.textContent = '↺ 重置进度';
-          btn.style.color = '';
-          btn.style.borderColor = '';
-        }, 3200);
-        return;
-      }
-      clearTimeout(resetTimer);
-      resetArmed = false;
-      btn.textContent = '↺ 重置进度';
-      btn.style.color = '';
-      btn.style.borderColor = '';
+    function performFullReset() {
       try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
       app.maxStageReached = 1;
       app.wrongTried.clear();
@@ -4548,10 +4548,63 @@
       app.unlocked.clear();
       document.getElementById('tree-modal').classList.add('hidden');
       document.getElementById('compass-reward-modal').classList.add('hidden');
+      document.getElementById('landing-fail-modal').classList.add('hidden');
+      document.getElementById('principle-modal').classList.add('hidden');
       initShadowRound();
       initStarRound();
       goToStage(1);
-    });
+    }
+
+    function bindTwoStepReset(btn, defaultHtml, armedHtml, isTopBtn = false) {
+      let armed = false;
+      let timer = null;
+      btn.addEventListener('click', () => {
+        if (!armed) {
+          armed = true;
+          btn.innerHTML = armedHtml;
+          if (isTopBtn) {
+            btn.classList.add('is-armed');
+          } else {
+            btn.style.color = '#f08a7e';
+            btn.style.borderColor = 'var(--rust-line)';
+          }
+          timer = setTimeout(() => {
+            armed = false;
+            btn.innerHTML = defaultHtml;
+            if (isTopBtn) {
+              btn.classList.remove('is-armed');
+            } else {
+              btn.style.color = '';
+              btn.style.borderColor = '';
+            }
+          }, 3200);
+          return;
+        }
+        clearTimeout(timer);
+        armed = false;
+        btn.innerHTML = defaultHtml;
+        if (isTopBtn) {
+          btn.classList.remove('is-armed');
+        } else {
+          btn.style.color = '';
+          btn.style.borderColor = '';
+        }
+        performFullReset();
+      });
+    }
+
+    bindTwoStepReset(
+      document.getElementById('btn-reset-save'),
+      '↺ 重置进度',
+      '⚠ 再次点击确认清空',
+      false
+    );
+    bindTwoStepReset(
+      document.getElementById('btn-top-reset'),
+      '<span>↺</span><span id="top-reset-label">重置</span>',
+      '<span>⚠</span><span id="top-reset-label">确认重置?</span>',
+      true
+    );
 
     /* -------------------------------------------------------------------------
        12. 开场序章幻灯片模块（优先加载 ./images/*.webp，缺图自动回退内置像素矢量插画）
