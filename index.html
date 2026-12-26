@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>穿越者生存手记 · 从零重启工业革命</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body class="is-prologue-active">
 
@@ -50,10 +50,15 @@
       <span>穿越者手记</span>
     </button>
 
-    <button type="button" class="pill-btn is-map-back hidden" id="btn-back-map" title="返回工业重启大地图">
-      <span>🗺</span>
-      <span>返回地图</span>
-    </button>
+    <div class="stage-stepper" id="stage-stepper" aria-label="关卡进度">
+      <button type="button" class="step-dot is-active" data-stage="1" title="第 1 关：落地抉择"></button>
+      <button type="button" class="step-dot" data-stage="2" title="第 2 关：立竿测影"></button>
+      <button type="button" class="step-dot" data-stage="3" title="第 3 关：夜观北斗"></button>
+      <button type="button" class="step-dot" data-stage="4" title="第 4 关：Day 02 精盐提纯"></button>
+      <button type="button" class="step-dot" data-stage="5" title="第 5 关：Day 03 ORS 急诊台"></button>
+      <button type="button" class="step-dot" data-stage="6" title="第 6 关：Day 04 双动风箱与高温窑"></button>
+      <button type="button" class="step-dot" data-stage="7" title="总览：工业蓝图"></button>
+    </div>
 
     <div class="top-actions">
       <button type="button" class="pill-btn is-emerald hidden" id="btn-open-compass-tool" title="打开已解锁的手工便携罗盘">
@@ -282,34 +287,6 @@
 
       <!-- 5. 选对后展示的过渡插画卡片 -->
       <div id="landing-pass-card" class="landing-transition-card hidden"></div>
-    </section>
-
-    <!-- ==================== STAGE-MAP · MC 像素风工业重启大地图 ==================== -->
-    <section id="stage-map" class="stage-screen map-stage hidden" aria-label="工业重启大地图">
-      <div class="map-layout">
-        <div class="map-canvas-col">
-          <div class="world-map-frame" id="world-map-frame">
-            <img
-              id="world-map-img"
-              class="world-map-img"
-              data-src="./images/world_map.webp"
-              alt="穿越者工业重启大地图"
-            />
-            <svg
-              id="world-map-links"
-              class="world-map-links"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            ></svg>
-            <div id="world-map-nodes" class="world-map-nodes"></div>
-            <div class="map-dev-banner" aria-hidden="true">🔧 坐标拾取模式：点击底图任意处获取百分比坐标</div>
-          </div>
-        </div>
-
-        <div id="map-mobile-backdrop" class="map-mobile-backdrop hidden" aria-hidden="true"></div>
-        <aside id="map-detail-panel" class="map-detail-panel" aria-label="关卡手记详情"></aside>
-      </div>
     </section>
 
     <!-- ==================== STAGE 2 · 第 2 关：日间立竿测影 ==================== -->
@@ -815,13 +792,12 @@
   <!-- =========================================================================
        核心 JavaScript（单文件自包含 · 保留全部原有数据、画布、科技树与存档逻辑）
   ========================================================================= -->
-  <script src="./data-and-core.js"></script>
-  <script src="./day1-stages.js"></script>
-  <script src="./voxel-hero.js"></script>
-  <script src="./day2-salt.js"></script>
-  <script src="./day3-ors.js"></script>
-  <script src="./day4-bellows.js"></script>
-  <script src="./world-map.js"></script>
-  <script src="./tree-and-prologue.js"></script>
+  <script src="./js/data-and-core.js"></script>
+  <script src="./js/day1-stages.js"></script>
+  <script src="./js/voxel-hero.js"></script>
+  <script src="./js/day2-salt.js"></script>
+  <script src="./js/day3-ors.js"></script>
+  <script src="./js/day4-bellows.js"></script>
+  <script src="./js/tree-and-prologue.js"></script>
 </body>
 </html>
