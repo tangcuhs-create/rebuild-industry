@@ -163,6 +163,7 @@
       stage4Passed: false,
       stage5Passed: false,
       stage6Passed: false,
+      stageGlassPassed: false,
       unlocked: new Set(),
       selectedNode: 'B4',
       landingAutoTimer: null,
@@ -186,6 +187,9 @@
       if (app.stage5Passed) {
         app.mapStars.ors = Math.max(Number(app.mapStars.ors || 0), 3);
       }
+      if (app.stageGlassPassed) {
+        app.mapStars.glass = Math.max(Number(app.mapStars.glass || 0), 1);
+      }
     }
 
     function saveGame() {
@@ -200,6 +204,7 @@
           stage4Passed: app.stage4Passed,
           stage5Passed: app.stage5Passed,
           stage6Passed: app.stage6Passed,
+          stageGlassPassed: app.stageGlassPassed,
           unlocked: Array.from(app.unlocked),
           mapStars: app.mapStars
         }));
@@ -219,6 +224,7 @@
         app.stage4Passed = Boolean(d.stage4Passed);
         app.stage5Passed = Boolean(d.stage5Passed);
         app.stage6Passed = Boolean(d.stage6Passed);
+        app.stageGlassPassed = Boolean(d.stageGlassPassed);
         if (Array.isArray(d.unlocked)) d.unlocked.forEach(id => { if (nodeMap.has(id)) app.unlocked.add(id); });
         if (d.mapStars && typeof d.mapStars === 'object') {
           app.mapStars = {
@@ -571,7 +577,8 @@
       if (targetStage === 'glass') {
         app.glassMistakes = 0;
         requestAnimationFrame(() => {
-          if (typeof enterGlass1Lab === 'function') enterGlass1Lab(true);
+          if (typeof showGlassSubstage === 'function') showGlassSubstage(1, true);
+          else if (typeof enterGlass1Lab === 'function') enterGlass1Lab(true);
         });
       }
       if (targetStage === 7) renderStage4();

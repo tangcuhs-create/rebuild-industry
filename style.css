@@ -2511,7 +2511,9 @@
     #salt2-canvas,
     #salt3-canvas,
     #ors-canvas,
-    #glass1-canvas {
+    #glass1-canvas,
+    #glass2-canvas,
+    #glass3-canvas {
       width: 100%;
       height: 100%;
       display: block;
@@ -3986,5 +3988,52 @@
       }
       .glass1-material-grid {
         grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================================
+       17. 第 2 关子关卡 2-2 高温熔融 & 2-3 阶梯退火（#glass2-stage-wrap / #glass3-stage-wrap）
+    ========================================================================= */
+    .glass2-stage-wrap,
+    .glass3-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .glass2-canvas-wrap,
+    .glass3-canvas-wrap {
+      touch-action: none;
+      min-height: 320px;
+      max-height: 380px;
+    }
+
+    .glass2-meters,
+    .glass3-meters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .glass2-actions,
+    .glass3-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .glass2-canvas-wrap,
+      .glass3-canvas-wrap {
+        aspect-ratio: 4 / 3;
+        min-height: 240px;
+        max-height: 320px;
+      }
+      .glass2-meters,
+      .glass3-meters {
+        grid-template-columns: 1fr;
+        gap: 8px;
       }
     }

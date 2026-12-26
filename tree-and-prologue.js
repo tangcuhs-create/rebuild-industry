@@ -166,6 +166,11 @@
       hideOrsFeedback();
       initBellowsLab(true);
       hideBelFeedback();
+      app.stageGlassPassed = false;
+      app.glassMistakes = 0;
+      if (typeof initGlass1Lab === 'function') initGlass1Lab(true);
+      if (typeof initGlass2Lab === 'function') initGlass2Lab();
+      if (typeof initGlass3Lab === 'function') initGlass3Lab();
       document.getElementById('tree-modal').classList.add('hidden');
       document.getElementById('compass-reward-modal').classList.add('hidden');
       document.getElementById('landing-fail-modal').classList.add('hidden');

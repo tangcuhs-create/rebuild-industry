@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>穿越者生存手记 · 从零重启工业革命</title>
-  <link rel="stylesheet" href="./style.css?v=glass22" />
+  <link rel="stylesheet" href="./style.css?v=glass23" />
 </head>
 <body class="is-prologue-active">
 
@@ -792,6 +792,77 @@
             <button type="button" class="ghost-btn" id="btn-glass1-clear" disabled>🗑 清空重配</button>
           </div>
         </div>
+        <!-- ===== 子关卡 2-2：双动鼓风与高温熔融（glass-2-melt.js 接管） ===== -->
+        <div id="glass2-stage-wrap" class="glass2-stage-wrap hidden">
+          <div class="salt-canvas-wrap glass2-canvas-wrap" style="min-height:320px; max-height:380px; cursor:grab;">
+            <canvas id="glass2-canvas"></canvas>
+            <div class="salt-stage-banner mono">STAGE 2-2 // 3D 双动鼓风高温熔融窑</div>
+            <div class="salt1-progress-pill mono" id="glass2-status-pill">阶段 A · 请选择鼓风装置</div>
+            <div class="salt-hint-pill" id="glass2-canvas-hint">可拖动 360° 旋转视角 · 先在下方选择鼓风装置接入耐火窑</div>
+          </div>
+
+          <div class="glass2-meters">
+            <div class="salt2-meter">
+              <div class="salt-meter-head">
+                <span>耐火窑膛温度</span>
+                <span class="salt-meter-val" id="glass2-temp-val">680℃</span>
+              </div>
+              <div class="salt-meter-track"><div class="salt-meter-fill" id="glass2-temp-bar" style="width:0%; background:#d96b3c;"></div></div>
+            </div>
+            <div class="salt2-meter">
+              <div class="salt-meter-head">
+                <span>玻璃液澄清排泡（需 1300℃+）</span>
+                <span class="salt-meter-val" id="glass2-clarity-val">0%</span>
+              </div>
+              <div class="salt-meter-track"><div class="salt-meter-fill" id="glass2-clarity-bar" style="width:0%; background:#66d4c4;"></div></div>
+            </div>
+          </div>
+
+          <div class="glass2-actions" id="glass2-phase-a">
+            <button type="button" class="cta-btn" id="btn-glass2-assemble" style="padding:10px 22px; font-size:13.5px;">⚙️ 装配双动活塞风箱</button>
+            <button type="button" class="ghost-btn" id="btn-glass2-trap">💨 省料，用单向皮囊凑合</button>
+          </div>
+
+          <div class="glass2-actions hidden" id="glass2-phase-b">
+            <button type="button" class="cta-btn" id="btn-glass2-pump" style="padding:11px 24px; font-size:14px;">💨 推拉双动风箱鼓风！（连续点击冲温）</button>
+            <button type="button" class="ghost-btn" onclick="openPrinciple('glass')">📖 查看原理</button>
+          </div>
+        </div>
+
+        <!-- ===== 子关卡 2-3：塑形与阶梯退火（glass-3-anneal.js 接管） ===== -->
+        <div id="glass3-stage-wrap" class="glass3-stage-wrap hidden">
+          <div class="salt-canvas-wrap glass3-canvas-wrap" style="min-height:320px; max-height:380px; cursor:grab;">
+            <canvas id="glass3-canvas"></canvas>
+            <div class="salt-stage-banner mono">STAGE 2-3 // 3D 阶梯退火缓冷窑</div>
+            <div class="salt1-progress-pill mono" id="glass3-status-pill">玻璃 600℃ · 风口：微开（稳温）</div>
+            <div class="salt-hint-pill" id="glass3-canvas-hint">可拖动 360° 旋转视角 · 盯紧热应力条，将烧瓶从 600℃ 平稳降至 40℃</div>
+          </div>
+
+          <div class="glass3-meters">
+            <div class="salt2-meter">
+              <div class="salt-meter-head">
+                <span>玻璃烧瓶温度</span>
+                <span class="salt-meter-val" id="glass3-temp-val">600℃ → 40℃</span>
+              </div>
+              <div class="salt-meter-track"><div class="salt-meter-fill" id="glass3-temp-bar" style="width:100%; background:#e87846;"></div></div>
+            </div>
+            <div class="salt2-meter">
+              <div class="salt-meter-head">
+                <span>热应力监测（满 100% 炸裂）</span>
+                <span class="salt-meter-val" id="glass3-stress-val">0% 安全缓冷</span>
+              </div>
+              <div class="salt-meter-track"><div class="salt-meter-fill" id="glass3-stress-bar" style="width:0%; background:#58bd92;"></div></div>
+            </div>
+          </div>
+
+          <div class="glass3-actions">
+            <button type="button" class="cta-btn" id="btn-glass3-vent-up" style="padding:10px 18px; font-size:13.5px;">🌬 调大风口</button>
+            <button type="button" class="ghost-btn" id="btn-glass3-vent-down">🧱 关小风口</button>
+            <span class="salt-dose-pill" id="glass3-vent-pill">风口档位：<strong>微开（稳温）</strong></span>
+            <button type="button" class="ghost-btn" id="btn-glass3-trap">❄️ 急着变现，直接取出吹冷风！</button>
+          </div>
+        </div>
+
       </div>
 
       <div id="glass-feedback" class="result-banner hidden" style="max-width:680px; margin-top:14px;"></div>
@@ -957,17 +1028,19 @@
   <!-- =========================================================================
        核心 JavaScript（单文件自包含 · 保留全部原有数据、画布、科技树与存档逻辑）
   ========================================================================= -->
-  <script src="./data-and-core.js?v=glass22"></script>
-  <script src="./day1-stages.js?v=glass22"></script>
-  <script src="./voxel-hero.js?v=glass22"></script>
-  <script src="./salt-1-filter.js?v=glass22"></script>
-  <script src="./salt-2-ash.js?v=glass22"></script>
-  <script src="./salt-3-boil.js?v=glass22"></script>
-  <script src="./day2-salt.js?v=glass22"></script>
-  <script src="./day3-ors.js?v=glass22"></script>
-  <script src="./day4-bellows.js?v=glass22"></script>
-  <script src="./glass-1-mix.js?v=glass22"></script>
-  <script src="./world-map.js?v=glass22"></script>
-  <script src="./tree-and-prologue.js?v=glass22"></script>
+  <script src="./data-and-core.js?v=glass23"></script>
+  <script src="./day1-stages.js?v=glass23"></script>
+  <script src="./voxel-hero.js?v=glass23"></script>
+  <script src="./salt-1-filter.js?v=glass23"></script>
+  <script src="./salt-2-ash.js?v=glass23"></script>
+  <script src="./salt-3-boil.js?v=glass23"></script>
+  <script src="./day2-salt.js?v=glass23"></script>
+  <script src="./day3-ors.js?v=glass23"></script>
+  <script src="./day4-bellows.js?v=glass23"></script>
+  <script src="./glass-1-mix.js?v=glass23"></script>
+  <script src="./glass-2-melt.js?v=glass23"></script>
+  <script src="./glass-3-anneal.js?v=glass23"></script>
+  <script src="./world-map.js?v=glass23"></script>
+  <script src="./tree-and-prologue.js?v=glass23"></script>
 </body>
 </html>

@@ -204,6 +204,16 @@
           initGlass1Lab(false);
         });
       }
+
+      // 调试模式下点击第 2 关顶部步骤条可一键秒切 2-1 / 2-2 / 2-3
+      document.querySelectorAll('#glass-steps .lab-step').forEach(el => {
+        el.addEventListener('click', () => {
+          if (typeof app === 'undefined' || !app.devMode) return;
+          const targetStep = Number(el.dataset.gstep);
+          showGlassSubstage(targetStep, true);
+          if (typeof showDevToast === 'function') showDevToast(`🔧 已直达第 2 关步骤 2-${targetStep}`);
+        });
+      });
     }
 
     function addGlass1Scoop(matId) {
@@ -275,7 +285,7 @@
           '以 3 份低铁白石英砂（SiO₂）构成透明骨架，配 1 份草木灰/纯碱把 1700℃ 熔点拉低至 1300℃，再加 1 份石灰石粉防止成品遇水溶解——这才是标准透明钠钙玻璃的科学配比！',
           `
             <button type="button" class="ghost-btn" onclick="openPrinciple('glass')">📖 查看烧玻璃原理</button>
-            <button type="button" class="cta-btn" style="padding:10px 22px; font-size:13.5px;" onclick="completeGlass1AndGoStep2()">🗺 暂回大地图（2-2 高温熔融开发中）→</button>
+            <button type="button" class="cta-btn" style="padding:10px 22px; font-size:13.5px;" onclick="completeGlass1AndGoStep2()">进入 2-2：双动鼓风高温熔融 →</button>
           `
         );
         return;
@@ -334,12 +344,34 @@
       );
     }
 
-    // 预留 2-1 -> 2-2 切换回调入口（下一轮引入 glass-2-melt.js 后直接无缝跳转）
-    function completeGlass1AndGoStep2() {
+    function showGlassSubstage(step, resetStep = false) {
       hideGlassFeedback();
+      glass1Lab.step = step;
+      const w1 = document.getElementById('glass1-stage-wrap');
+      const w2 = document.getElementById('glass2-stage-wrap');
+      const w3 = document.getElementById('glass3-stage-wrap');
+      if (w1) w1.classList.toggle('hidden', step !== 1);
+      if (w2) w2.classList.toggle('hidden', step !== 2);
+      if (w3) w3.classList.toggle('hidden', step !== 3);
+
+      document.querySelectorAll('#glass-steps .lab-step').forEach(el => {
+        const st = Number(el.dataset.gstep);
+        el.classList.toggle('is-now', st === step);
+        el.classList.toggle('is-done', st < step || (typeof app !== 'undefined' && app.stageGlassPassed));
+      });
+
+      if (step === 1) {
+        enterGlass1Lab(resetStep);
+      } else if (step === 2 && typeof enterGlass2Lab === 'function') {
+        enterGlass2Lab(resetStep);
+      } else if (step === 3 && typeof enterGlass3Lab === 'function') {
+        enterGlass3Lab(resetStep);
+      }
+    }
+
+    function completeGlass1AndGoStep2() {
       if (typeof enterGlass2Lab === 'function') {
-        glass1Lab.step = 2;
-        enterGlass2Lab();
+        showGlassSubstage(2, true);
         return;
       }
       if (typeof goToStage === 'function') goToStage('map');
