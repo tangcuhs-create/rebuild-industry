@@ -385,7 +385,8 @@
           '你精准卡在 NaCl 率先析出的黄金窗口捞盐并舍弃了底部苦卤母液！这批精盐不仅能保命补钠，也是下一章 Day 03 配制口服补液盐 (ORS) 的核心原料。',
           `
             <button type="button" class="ghost-btn" onclick="openPrinciple('salt')">📖 查看分段结晶原理</button>
-            <button type="button" class="cta-btn" style="padding:10px 22px; font-size:13.5px;" onclick="goToStage(5)">进入 Day 03：ORS 急诊配液台 →</button>
+          <button type="button" class="ghost-btn" onclick="goToStage(5)">💧 直达 ORS 急诊台</button>
+            <button type="button" class="cta-btn" style="padding:10px 22px; font-size:13.5px;" onclick="goToStage('map')">🗺 返回大地图（已解锁 ORS 急诊台）→</button>
           `
         );
       }
