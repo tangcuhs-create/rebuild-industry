@@ -2507,7 +2507,8 @@
     }
 
     #salt-canvas,
-    #salt1-canvas {
+    #salt1-canvas,
+    #salt2-canvas {
       width: 100%;
       height: 100%;
       display: block;
@@ -3621,4 +3622,110 @@
       color: #84dfc0;
       background: rgba(96, 179, 147, 0.14);
       border-color: rgba(96, 179, 147, 0.45);
+    }
+
+    /* =========================================================================
+       14. 第 1 关子关卡 1-2 草木灰除苦卤（#salt2-stage-wrap）
+    ========================================================================= */
+    .salt2-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .salt2-canvas-wrap {
+      touch-action: none;
+      min-height: 320px;
+      max-height: 380px;
+    }
+
+    .salt2-phase-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .salt2-phase-b {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(214, 171, 98, 0.22);
+      background: rgba(11, 22, 36, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .salt2-phase-b.is-ready {
+      border-color: rgba(94, 203, 184, 0.65);
+      box-shadow: 0 0 18px rgba(94, 203, 184, 0.16);
+      background: rgba(13, 30, 44, 0.84);
+    }
+
+    .salt2-phase-b.is-holding {
+      border-color: rgba(112, 228, 206, 0.92);
+      box-shadow: 0 0 22px rgba(94, 203, 184, 0.28);
+    }
+
+    .salt2-phase-b-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+
+    .salt2-decant-btn {
+      padding: 10px 22px;
+      font-size: 13.5px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+
+    .salt2-decant-btn.is-locked {
+      opacity: 0.58;
+      filter: grayscale(0.35);
+    }
+
+    .salt2-decant-btn.is-holding {
+      transform: scale(0.98);
+      box-shadow: 0 0 16px rgba(94, 203, 184, 0.45);
+    }
+
+    .salt2-rhythm-tip {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .salt2-meters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .salt2-meter {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(7, 15, 25, 0.65);
+      border: 1px solid rgba(154, 184, 212, 0.14);
+    }
+
+    @media (max-width: 640px) {
+      .salt2-canvas-wrap {
+        aspect-ratio: 4 / 3;
+        min-height: 240px;
+        max-height: 320px;
+      }
+      .salt2-meters {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .salt2-phase-b-head {
+        justify-content: center;
+        text-align: center;
+      }
     }

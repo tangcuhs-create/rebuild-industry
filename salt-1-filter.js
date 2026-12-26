@@ -313,10 +313,14 @@
         saltLab.mud = 0;
         saltLab.filterProg = 1;
         saltLab.filtering = false;
+        saltLab.ashCount = 0;
+        saltLab.mgLevel = 95;
         saltLab.step = 2;
+        if (typeof initSalt2Lab === 'function') initSalt2Lab();
         if (typeof updateSaltUI === 'function') updateSaltUI();
         requestAnimationFrame(() => {
-          if (typeof enterSaltLab === 'function') enterSaltLab();
+          if (typeof enterSalt2Lab === 'function') enterSalt2Lab();
+          else if (typeof enterSaltLab === 'function') enterSaltLab();
         });
       }
     }

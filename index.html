@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>穿越者生存手记 · 从零重启工业革命</title>
-  <link rel="stylesheet" href="./style.css?v=salt12" />
+  <link rel="stylesheet" href="./style.css?v=salt13" />
 </head>
 <body class="is-prologue-active">
 
@@ -453,7 +453,46 @@
           </div>
         </div>
 
-        <!-- ===== 子关卡 1-2 & 1-3：原有沉淀缸与控火捞盐舞台（day2-salt.js） ===== -->
+        <!-- ===== 子关卡 1-2：草木灰除苦卤独立舞台（salt-2-ash.js 接管） ===== -->
+        <div id="salt2-stage-wrap" class="salt2-stage-wrap hidden">
+          <div class="salt-canvas-wrap salt2-canvas-wrap" style="min-height:320px; max-height:380px; cursor:grab;">
+            <canvas id="salt2-canvas"></canvas>
+            <div class="salt-stage-banner mono">STAGE 1-2 // 3D 草木灰除苦沉淀缸</div>
+            <div class="salt1-progress-pill mono" id="salt2-phase-pill">阶段 A · 已加 0 勺（目标 3~5 勺）</div>
+            <div class="salt-hint-pill" id="salt2-canvas-hint">可拖动 360° 旋转视角 · 先滴加 3～5 勺草木灰碱液沉淀苦卤</div>
+          </div>
+
+          <div class="salt2-phase-row">
+            <button type="button" class="cta-btn" id="btn-salt2-ash" style="padding:10px 20px; font-size:13.5px;">💧 滴加 1 勺草木灰碱液</button>
+            <span class="salt-dose-pill">已加 <strong id="salt2-ash-count">0</strong> 勺</span>
+            <button type="button" class="ghost-btn" id="btn-salt2-reset">↺ 重配卤水</button>
+          </div>
+
+          <div class="salt2-phase-b" id="salt2-phase-b">
+            <div class="salt2-phase-b-head">
+              <button type="button" class="cta-btn salt2-decant-btn is-locked" id="btn-salt2-decant">🧺 按住平稳撇取清液</button>
+              <span class="salt2-rhythm-tip">按住 1~2 秒 → 松手稳流 → 再按住，避免冲起缸底沉淀</span>
+            </div>
+            <div class="salt2-meters">
+              <div class="salt2-meter">
+                <div class="salt-meter-head">
+                  <span>水流扰动度</span>
+                  <span class="salt-meter-val" id="salt2-turb-val">0% 平稳</span>
+                </div>
+                <div class="salt-meter-track"><div class="salt-meter-fill" id="salt2-turb-bar" style="width:0%; background:#58b88d;"></div></div>
+              </div>
+              <div class="salt2-meter">
+                <div class="salt-meter-head">
+                  <span>清液收集进度</span>
+                  <span class="salt-meter-val" id="salt2-decant-val">0%</span>
+                </div>
+                <div class="salt-meter-track"><div class="salt-meter-fill" id="salt2-decant-bar" style="width:0%; background:#5ecbb8;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 子关卡 1-3：原有控火分段捞盐舞台（day2-salt.js） ===== -->
         <div id="salt-legacy-wrap" class="hidden">
           <div class="salt-canvas-wrap" style="min-height:300px; max-height:430px; cursor:grab;">
             <canvas id="salt-canvas"></canvas>
@@ -838,14 +877,15 @@
   <!-- =========================================================================
        核心 JavaScript（单文件自包含 · 保留全部原有数据、画布、科技树与存档逻辑）
   ========================================================================= -->
-  <script src="./data-and-core.js?v=salt12"></script>
-  <script src="./day1-stages.js?v=salt12"></script>
-  <script src="./voxel-hero.js?v=salt12"></script>
-  <script src="./salt-1-filter.js?v=salt12"></script>
-  <script src="./day2-salt.js?v=salt12"></script>
-  <script src="./day3-ors.js?v=salt12"></script>
-  <script src="./day4-bellows.js?v=salt12"></script>
-  <script src="./world-map.js?v=salt12"></script>
-  <script src="./tree-and-prologue.js?v=salt12"></script>
+  <script src="./data-and-core.js?v=salt13"></script>
+  <script src="./day1-stages.js?v=salt13"></script>
+  <script src="./voxel-hero.js?v=salt13"></script>
+  <script src="./salt-1-filter.js?v=salt13"></script>
+  <script src="./salt-2-ash.js?v=salt13"></script>
+  <script src="./day2-salt.js?v=salt13"></script>
+  <script src="./day3-ors.js?v=salt13"></script>
+  <script src="./day4-bellows.js?v=salt13"></script>
+  <script src="./world-map.js?v=salt13"></script>
+  <script src="./tree-and-prologue.js?v=salt13"></script>
 </body>
 </html>

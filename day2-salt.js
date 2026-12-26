@@ -63,6 +63,7 @@
         saltLab.flames = [];
         saltLab.crystals = [];
         if (typeof initSalt1Lab === 'function') initSalt1Lab();
+        if (typeof initSalt2Lab === 'function') initSalt2Lab();
       }
       const slider = document.getElementById('salt-fire-slider');
       if (slider) slider.value = String(saltLab.fire);
@@ -120,6 +121,11 @@
         enterSalt1Lab();
         return;
       }
+      if (saltLab.step === 2 && typeof enterSalt2Lab === 'function') {
+        updateSaltUI();
+        enterSalt2Lab();
+        return;
+      }
       resizeSaltCanvas();
       updateSaltUI();
       if (!saltLab.rafId) {
@@ -171,18 +177,24 @@
       });
 
       const s1Wrap = document.getElementById('salt1-stage-wrap');
+      const s2Wrap = document.getElementById('salt2-stage-wrap');
       const legacyWrap = document.getElementById('salt-legacy-wrap');
       const useSalt1 = Boolean(s1Wrap && typeof enterSalt1Lab === 'function');
-      if (s1Wrap) s1Wrap.classList.toggle('hidden', !useSalt1 || saltLab.step !== 1);
-      if (legacyWrap) legacyWrap.classList.toggle('hidden', useSalt1 && saltLab.step === 1);
+      const useSalt2 = Boolean(s2Wrap && typeof enterSalt2Lab === 'function');
+      const showLegacy = !((useSalt1 && saltLab.step === 1) || (useSalt2 && saltLab.step === 2));
+      if (s1Wrap) s1Wrap.classList.toggle('hidden', !(useSalt1 && saltLab.step === 1));
+      if (s2Wrap) s2Wrap.classList.toggle('hidden', !(useSalt2 && saltLab.step === 2));
+      if (legacyWrap) legacyWrap.classList.toggle('hidden', !showLegacy);
       if (useSalt1 && saltLab.step === 1 && app.stage === 4) {
         requestAnimationFrame(() => enterSalt1Lab());
-      } else if (useSalt1 && saltLab.step !== 1 && app.stage === 4 && !saltLab.rafId) {
+      } else if (useSalt2 && saltLab.step === 2 && app.stage === 4) {
+        requestAnimationFrame(() => enterSalt2Lab());
+      } else if (showLegacy && app.stage === 4 && !saltLab.rafId) {
         requestAnimationFrame(() => enterSaltLab());
       }
 
       document.getElementById('salt-ctrl-1').classList.toggle('hidden', useSalt1 || saltLab.step !== 1);
-      document.getElementById('salt-ctrl-2').classList.toggle('hidden', saltLab.step !== 2);
+      document.getElementById('salt-ctrl-2').classList.toggle('hidden', useSalt2 || saltLab.step !== 2);
       document.getElementById('salt-ctrl-3').classList.toggle('hidden', saltLab.step !== 3);
 
       const mudPct = Math.round(saltLab.mud);
@@ -429,7 +441,7 @@
     }
 
     function saltLoop(ts) {
-      if (app.stage !== 4 || (saltLab.step === 1 && typeof enterSalt1Lab === 'function')) {
+      if (app.stage !== 4 || (saltLab.step === 1 && typeof enterSalt1Lab === 'function') || (saltLab.step === 2 && typeof enterSalt2Lab === 'function')) {
         saltLab.rafId = null;
         return;
       }
