@@ -535,7 +535,7 @@
 
     function goToStage(idx) {
       clearLandingTransitionTimer();
-      const targetStage = idx === 0 ? 1 : idx;
+      const targetStage = idx === 0 ? 1 : (idx === 6 ? 'glass' : idx);
       app.stage = targetStage;
       if (typeof targetStage === 'number' && targetStage > app.maxStageReached) {
         app.maxStageReached = targetStage;
@@ -550,7 +550,6 @@
         3: 'stage-3',
         4: 'stage-salt',
         5: 'stage-ors',
-        6: 'stage-bellows',
         glass: 'stage-glass',
         7: 'stage-4'
       };
@@ -573,7 +572,6 @@
       if (targetStage === 3) requestAnimationFrame(() => resizeStarCanvas());
       if (targetStage === 4) requestAnimationFrame(() => enterSaltLab());
       if (targetStage === 5) requestAnimationFrame(() => enterOrsLab());
-      if (targetStage === 6) requestAnimationFrame(() => enterBellowsLab());
       if (targetStage === 'glass') {
         app.glassMistakes = 0;
         requestAnimationFrame(() => {
@@ -591,20 +589,6 @@
         backMapBtn.classList.toggle('hidden', hideBackMap);
       }
 
-      document.querySelectorAll('#stage-stepper .step-dot').forEach(dot => {
-        const s = Number(dot.dataset.stage);
-        const done = (s === 1 && app.stage1Passed) ||
-                     (s === 2 && app.stage2Passed) ||
-                     (s === 3 && app.stage3Passed) ||
-                     (s === 4 && app.stage4Passed) ||
-                     (s === 5 && app.stage5Passed) ||
-                     (s === 6 && app.stage6Passed) ||
-                     (s === 7 && app.stage6Passed);
-        dot.classList.toggle('is-active', s === app.stage);
-        dot.classList.toggle('is-done', done && s !== app.stage);
-        dot.disabled = !app.devMode && s > Math.max(app.maxStageReached, 1);
-      });
-
       document.getElementById('top-tree-count').textContent = `${app.unlocked.size}/${TECH_NODES.length}`;
       document.getElementById('btn-open-compass-tool').classList.toggle('hidden', !app.stage2Passed);
     }
@@ -613,13 +597,6 @@
     if (backMapBtnEl) {
       backMapBtnEl.addEventListener('click', () => goToStage('map'));
     }
-
-    document.querySelectorAll('#stage-stepper .step-dot').forEach(dot => {
-      dot.addEventListener('click', () => {
-        const s = Number(dot.dataset.stage);
-        if (app.devMode || s <= Math.max(app.maxStageReached, 1)) goToStage(s);
-      });
-    });
 
     let devTapCount = 0;
     let devTapTimer = null;

@@ -1,3 +1,116 @@
+    /* =====================================================================
+       第 1 关精盐提纯三子关调度壳（原 day2-salt.js 精简迁移）
+       - 维护共享状态 saltLab，负责 1-1 / 1-2 / 1-3 切换、顶部三仪表更新与结果提示卡
+       ===================================================================== */
+    const saltLab = {
+      step: 1,              // 1: 砂炭初滤, 2: 草木灰除苦卤, 3: 控火分段捞盐
+      mud: 100,             // 100 -> 0
+      filterProg: 0,
+      filtering: false,
+      ashCount: 0,
+      mgLevel: 95,          // 95 -> 10
+      fire: 0,
+      evap: 0,
+      ended: false,
+      failedType: null
+    };
+
+    function initSaltLab(resetAll = true) {
+      if (resetAll) {
+        saltLab.step = 1;
+        saltLab.mud = 100;
+        saltLab.filterProg = 0;
+        saltLab.filtering = false;
+        saltLab.ashCount = 0;
+        saltLab.mgLevel = 95;
+        saltLab.fire = 0;
+        saltLab.evap = 0;
+        saltLab.ended = false;
+        saltLab.failedType = null;
+        if (typeof app !== 'undefined') app.saltMistakes = 0;
+        if (typeof initSalt1Lab === 'function') initSalt1Lab();
+        if (typeof initSalt2Lab === 'function') initSalt2Lab();
+        if (typeof initSalt3Lab === 'function') initSalt3Lab();
+      }
+      updateSaltUI();
+    }
+
+    function enterSaltLab() {
+      if (saltLab.ended) {
+        hideSaltFeedback();
+        initSaltLab(true);
+      }
+      updateSaltUI();
+      if (saltLab.step === 1 && typeof enterSalt1Lab === 'function') enterSalt1Lab();
+      else if (saltLab.step === 2 && typeof enterSalt2Lab === 'function') enterSalt2Lab();
+      else if (saltLab.step === 3 && typeof enterSalt3Lab === 'function') enterSalt3Lab();
+    }
+
+    function setSaltFeedback(type, head, text, actionsHtml = '') {
+      const fb = document.getElementById('salt-feedback');
+      if (!fb) return;
+      fb.classList.remove('hidden', 'is-pass', 'is-fail');
+      fb.classList.add(type === 'pass' ? 'is-pass' : 'is-fail');
+      fb.innerHTML = `
+        <div class="result-head">${head}</div>
+        <div class="result-text">${text}</div>
+        ${actionsHtml ? `<div class="result-actions">${actionsHtml}</div>` : ''}
+      `;
+    }
+
+    function hideSaltFeedback() {
+      const fb = document.getElementById('salt-feedback');
+      if (fb) fb.classList.add('hidden');
+    }
+
+    function updateSaltUI() {
+      document.querySelectorAll('#salt-steps .lab-step').forEach(el => {
+        const st = Number(el.dataset.sstep);
+        el.classList.toggle('is-now', st === saltLab.step);
+        el.classList.toggle('is-done', st < saltLab.step || (saltLab.ended && !saltLab.failedType));
+      });
+
+      const s1Wrap = document.getElementById('salt1-stage-wrap');
+      const s2Wrap = document.getElementById('salt2-stage-wrap');
+      const s3Wrap = document.getElementById('salt3-stage-wrap');
+      if (s1Wrap) s1Wrap.classList.toggle('hidden', saltLab.step !== 1);
+      if (s2Wrap) s2Wrap.classList.toggle('hidden', saltLab.step !== 2);
+      if (s3Wrap) s3Wrap.classList.toggle('hidden', saltLab.step !== 3);
+
+      if (typeof app !== 'undefined' && app.stage === 4) {
+        if (saltLab.step === 1 && typeof enterSalt1Lab === 'function') requestAnimationFrame(() => enterSalt1Lab());
+        else if (saltLab.step === 2 && typeof enterSalt2Lab === 'function') requestAnimationFrame(() => enterSalt2Lab());
+        else if (saltLab.step === 3 && typeof enterSalt3Lab === 'function') requestAnimationFrame(() => enterSalt3Lab());
+      }
+
+      const mudPct = Math.round(saltLab.mud);
+      const mudValEl = document.getElementById('salt-val-mud');
+      const mudBar = document.getElementById('salt-bar-mud');
+      if (mudValEl) mudValEl.textContent = `${mudPct}%`;
+      if (mudBar) {
+        mudBar.style.width = `${mudPct}%`;
+        mudBar.style.background = mudPct > 35 ? '#a8794f' : '#60b393';
+      }
+
+      const mgValEl = document.getElementById('salt-val-mg');
+      const mgBar = document.getElementById('salt-bar-mg');
+      const mgPct = Math.round(saltLab.mgLevel);
+      if (mgValEl) mgValEl.textContent = mgPct > 60 ? '高' : (mgPct > 25 ? '中' : '低 (达标)');
+      if (mgBar) {
+        mgBar.style.width = `${mgPct}%`;
+        mgBar.style.background = mgPct > 60 ? '#d26255' : (mgPct > 25 ? '#e0a93b' : '#60b393');
+      }
+
+      const evapPct = Math.round(saltLab.evap);
+      const evapValEl = document.getElementById('salt-val-evap');
+      const evapBar = document.getElementById('salt-bar-evap');
+      if (evapValEl) evapValEl.textContent = `${evapPct}%`;
+      if (evapBar) {
+        evapBar.style.width = `${evapPct}%`;
+        evapBar.style.background = evapPct > 90 ? '#d26255' : (evapPct >= 68 ? '#60b393' : '#6fa8dc');
+      }
+    }
+
     /* =========================================================================
        第 1 关子关卡 1-1：砂炭初滤（独立模块 · MC 程序化像素纹理 + 4 层装填 + 物理通水判定）
     ========================================================================= */

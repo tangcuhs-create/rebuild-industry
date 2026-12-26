@@ -348,8 +348,6 @@
         saltLab.ended = false;
         saltLab.failedType = null;
         saltLab.step = 3;
-        const slider = document.getElementById('salt-fire-slider');
-        if (slider) slider.value = '0';
         if (typeof initSalt3Lab === 'function') initSalt3Lab();
         if (typeof updateSaltUI === 'function') updateSaltUI();
         requestAnimationFrame(() => {

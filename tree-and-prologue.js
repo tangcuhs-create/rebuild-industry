@@ -164,8 +164,6 @@
       app.stage6Passed = false;
       initOrsLab(true);
       hideOrsFeedback();
-      initBellowsLab(true);
-      hideBelFeedback();
       app.stageGlassPassed = false;
       app.glassMistakes = 0;
       if (typeof initGlass1Lab === 'function') initGlass1Lab(true);
@@ -781,7 +779,6 @@
           saltLab.fire = 0;
           saltLab.evap = 0;
           saltLab.crystals = [];
-          document.getElementById('salt-fire-slider').value = '0';
         }
         updateSaltUI();
         showDevToast(`🔧 已直达 Day 02 步骤 ${targetStep}`);
@@ -815,31 +812,6 @@
       });
     });
 
-    document.querySelectorAll('#bellows-steps .lab-step').forEach(el => {
-      el.addEventListener('click', () => {
-        if (!app.devMode) return;
-        const targetStep = Number(el.dataset.bstep);
-        hideBelFeedback();
-        belLab.step = targetStep;
-        belLab.ended = false;
-        belLab.failedType = null;
-        if (targetStep === 1) {
-          belLab.pendLen = 60;
-          belLab.bellowsBuilt = false;
-          document.getElementById('bel-len-slider').value = '60';
-        } else if (targetStep === 2) {
-          belLab.pendLen = 99;
-          belLab.bellowsBuilt = false;
-        } else if (targetStep === 3) {
-          belLab.pendLen = 99;
-          belLab.bellowsBuilt = true;
-          belLab.temp = 680;
-        }
-        updateBelUI();
-        showDevToast(`🔧 已直达 Day 04 步骤 ${targetStep}`);
-      });
-    });
-
     // 键盘快捷键：Alt+D 开关调试模式，Alt+1~5 秒跳对应关卡
     window.addEventListener('keydown', e => {
       if (!e.altKey) return;
@@ -867,6 +839,9 @@
     if (rawParamStage === 'map') {
       jumpToDevStage('map');
       showDevToast('🔧 URL 参数直达大地图（点击底图可拾取坐标）');
+    } else if (rawParamStage === 'glass') {
+      jumpToDevStage('glass');
+      showDevToast('🔧 URL 参数直达第 2 关：烧制玻璃');
     } else if (paramStage >= 1 && paramStage <= 7) {
       jumpToDevStage(paramStage);
       showDevToast(`🔧 URL 参数直达第 ${paramStage} 关`);
