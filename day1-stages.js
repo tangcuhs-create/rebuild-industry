@@ -119,7 +119,7 @@
             saveGame();
             updateStepper();
 
-            setPixelHeroState('happy', '状态：决策正确！兴奋起跳，准备立竿测影！');
+            setPixelHeroState('happy', '状态：决策正确！正在展开工业重启大地图！');
             emitParticles(document.getElementById('mc-hero'), 'steam', 22);
             kickGears(18);
 
@@ -130,17 +130,17 @@
             passCard.classList.remove('hidden');
             passCard.innerHTML = `
               <div class="result-head" style="color:#7cd4b2;">${item.passHead}</div>
-              <div class="result-text">${item.passText}</div>
+              <div class="result-text">${item.passText} 即将进入<strong>工业重启大地图</strong>，你可以先在新手营地立竿测影拿罗盘，或直接挑战精盐提纯！</div>
               <div class="transition-scene-frame">
-                <img class="prologue-img" src="${p5Src}" alt="晴朗草地准备立竿测影" onerror="handleImgFallback(this, 'p5')" />
-                <span class="prologue-vs-divider">NEXT // DAY 01 · 立竿测影准备</span>
+                <img class="prologue-img" src="${p5Src}" alt="准备进入工业重启大地图" onerror="handleImgFallback(this, 'p5')" />
+                <span class="prologue-vs-divider">NEXT // WORLD MAP · 进入工业重启大地图</span>
               </div>
               <div class="transition-progress-track">
                 <div class="transition-progress-fill" id="landing-pass-bar"></div>
               </div>
               <div class="result-actions">
                 <button type="button" class="ghost-btn" onclick="openPrinciple('${item.principle}')">📖 查看原理</button>
-                <button type="button" class="cta-btn" style="padding:9px 20px; font-size:13px;" onclick="goToStage(2)">立即进入立竿测影 →</button>
+                <button type="button" class="cta-btn" style="padding:9px 20px; font-size:13px;" onclick="goToStage('map')">🗺 进入工业重启大地图 →</button>
               </div>
             `;
 
@@ -153,7 +153,7 @@
 
             clearLandingTransitionTimer();
             app.landingAutoTimer = setTimeout(() => {
-              if (app.stage === 1) goToStage(2);
+              if (app.stage === 1) goToStage('map');
             }, TRANSITION_MS);
           } else {
             app.wrongTried.add(item.id);
@@ -925,11 +925,11 @@
 
         fb.classList.add('is-pass');
         fb.innerHTML = `
-          <div class="result-head">✓ 夜间定北与测纬双项通过！（真实纬度 ${st.trueLat}°N）</div>
-          <div class="result-text">你精准找到了北极星并读出了当地纬度，S0 落地定标已自动点亮！</div>
+          <div class="result-head">✓ 新手营地双项定标通过！（真实纬度 ${st.trueLat}°N）</div>
+          <div class="result-text">新手营地已完成，便携罗盘已收录，S0 落地定标已点亮！返回大地图即可自由挑战精盐提纯与后续工业关卡。</div>
           <div class="result-actions">
             <button type="button" class="ghost-btn" onclick="openPrinciple('star')">📖 查看观星原理</button>
-            <button type="button" class="cta-btn" style="padding:10px 22px; font-size:13.5px;" onclick="goToStage(4)">进入 Day 02：精盐提纯实验 →</button>
+            <button type="button" class="cta-btn" style="padding:10px 22px; font-size:13.5px;" onclick="goToStage('map')">🗺 返回大地图 →</button>
           </div>
         `;
       } else {

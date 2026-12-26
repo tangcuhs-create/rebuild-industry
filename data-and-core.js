@@ -167,10 +167,29 @@
       selectedNode: 'B4',
       landingAutoTimer: null,
       rewardFromStage2: false,
-      devMode: false
+      devMode: false,
+      mapStars: { tutorial: 0, salt: 0, ors: 0, glass: 0 }
     };
 
+    function syncMapStarsFromProgress() {
+      if (!app.mapStars || typeof app.mapStars !== 'object') {
+        app.mapStars = { tutorial: 0, salt: 0, ors: 0, glass: 0 };
+      }
+      if (app.stage2Passed && app.stage3Passed) {
+        app.mapStars.tutorial = Math.max(Number(app.mapStars.tutorial || 0), 3);
+      } else if (app.stage2Passed) {
+        app.mapStars.tutorial = Math.max(Number(app.mapStars.tutorial || 0), 1);
+      }
+      if (app.stage4Passed) {
+        app.mapStars.salt = Math.max(Number(app.mapStars.salt || 0), 3);
+      }
+      if (app.stage5Passed) {
+        app.mapStars.ors = Math.max(Number(app.mapStars.ors || 0), 3);
+      }
+    }
+
     function saveGame() {
+      syncMapStarsFromProgress();
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
           maxStageReached: app.maxStageReached,
@@ -181,7 +200,8 @@
           stage4Passed: app.stage4Passed,
           stage5Passed: app.stage5Passed,
           stage6Passed: app.stage6Passed,
-          unlocked: Array.from(app.unlocked)
+          unlocked: Array.from(app.unlocked),
+          mapStars: app.mapStars
         }));
       } catch (_) {}
     }
@@ -200,6 +220,15 @@
         app.stage5Passed = Boolean(d.stage5Passed);
         app.stage6Passed = Boolean(d.stage6Passed);
         if (Array.isArray(d.unlocked)) d.unlocked.forEach(id => { if (nodeMap.has(id)) app.unlocked.add(id); });
+        if (d.mapStars && typeof d.mapStars === 'object') {
+          app.mapStars = {
+            tutorial: Number(d.mapStars.tutorial || 0),
+            salt: Number(d.mapStars.salt || 0),
+            ors: Number(d.mapStars.ors || 0),
+            glass: Number(d.mapStars.glass || 0)
+          };
+        }
+        syncMapStarsFromProgress();
       } catch (_) {}
     }
 
@@ -502,7 +531,7 @@
       clearLandingTransitionTimer();
       const targetStage = idx === 0 ? 1 : idx;
       app.stage = targetStage;
-      if (targetStage > app.maxStageReached) {
+      if (typeof targetStage === 'number' && targetStage > app.maxStageReached) {
         app.maxStageReached = targetStage;
         saveGame();
       }
@@ -510,6 +539,7 @@
       const stageIds = {
         0: 'stage-0',
         1: 'stage-landing',
+        map: 'stage-map',
         2: 'stage-2',
         3: 'stage-3',
         4: 'stage-salt',
@@ -520,16 +550,18 @@
 
       Object.entries(stageIds).forEach(([k, id]) => {
         const el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', Number(k) !== targetStage);
+        if (el) el.classList.toggle('hidden', String(k) !== String(targetStage));
       });
 
       document.body.classList.toggle('is-landing-active', targetStage === 1 && !prologue.active);
+      document.body.classList.toggle('is-map-active', targetStage === 'map' && !prologue.active);
 
       updateStepper();
       kickGears(14);
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       if (targetStage === 1) renderLandingStage();
+      if (targetStage === 'map' && typeof renderWorldMap === 'function') renderWorldMap();
       if (targetStage === 2) requestAnimationFrame(() => resizeShadowCanvas());
       if (targetStage === 3) requestAnimationFrame(() => resizeStarCanvas());
       if (targetStage === 4) requestAnimationFrame(() => enterSaltLab());
@@ -539,6 +571,12 @@
     }
 
     function updateStepper() {
+      const backMapBtn = document.getElementById('btn-back-map');
+      if (backMapBtn) {
+        const hideBackMap = (app.stage === 1 || app.stage === 'map');
+        backMapBtn.classList.toggle('hidden', hideBackMap);
+      }
+
       document.querySelectorAll('#stage-stepper .step-dot').forEach(dot => {
         const s = Number(dot.dataset.stage);
         const done = (s === 1 && app.stage1Passed) ||
@@ -555,6 +593,11 @@
 
       document.getElementById('top-tree-count').textContent = `${app.unlocked.size}/${TECH_NODES.length}`;
       document.getElementById('btn-open-compass-tool').classList.toggle('hidden', !app.stage2Passed);
+    }
+
+    const backMapBtnEl = document.getElementById('btn-back-map');
+    if (backMapBtnEl) {
+      backMapBtnEl.addEventListener('click', () => goToStage('map'));
     }
 
     document.querySelectorAll('#stage-stepper .step-dot').forEach(dot => {

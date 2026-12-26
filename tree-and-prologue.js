@@ -157,6 +157,7 @@
       app.stage3Passed = false;
       app.stage4Passed = false;
       app.stage5Passed = false;
+      app.mapStars = { tutorial: 0, salt: 0, ors: 0, glass: 0 };
       app.unlocked.clear();
       initSaltLab(true);
       hideSaltFeedback();
@@ -453,6 +454,19 @@
             <rect x="52" y="210" width="48" height="30"/><rect x="546" y="206" width="52" height="34"/>
           </g>
           ${voxelHero('stick', 298, 212, 1.04)}
+        </svg>`,
+        world_map: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+          <defs>
+            <linearGradient id="wmSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#17304d"/><stop offset="42%" stop-color="#2c4a63"/><stop offset="72%" stop-color="#264f4b"/><stop offset="100%" stop-color="#295239"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="640" fill="url(#wmSky)"/>
+          <path d="M0 160 L90 92 L180 128 L272 78 L360 142 L360 220 L0 220 Z" fill="#9eb0be" opacity="0.55"/>
+          <rect x="0" y="210" width="360" height="145" fill="#9c5b3e" opacity="0.72"/>
+          <path d="M0 365 Q180 340 360 390 L360 470 Q180 425 0 465 Z" fill="#2d638e" opacity="0.88"/>
+          <rect x="0" y="455" width="360" height="185" fill="#467a44" opacity="0.82"/>
+          <text x="180" y="326" text-anchor="middle" fill="#ebd097" font-family="monospace" font-size="14">WORLD MAP PLACEHOLDER (9:16)</text>
         </svg>`
       };
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgs[key] || svgs.p1);
@@ -713,9 +727,10 @@
       const brandLabel = document.querySelector('#btn-go-cover span:last-child');
       if (brandLabel) brandLabel.textContent = app.devMode ? '穿越者手记 · DEV' : '穿越者手记';
       updateStepper();
+      if (typeof renderWorldMap === 'function' && app.stage === 'map') renderWorldMap();
       if (!silent) {
         showDevToast(app.devMode
-          ? '🔧 作者调试模式已开启：顶部全部关卡与步骤均可直跳（Alt+1~5）'
+          ? '🔧 作者调试模式已开启：Alt+0 进大地图（可拾取坐标），Alt+1~7 直跳关卡'
           : '已退出作者调试模式，恢复普通玩家视图');
       }
     }
@@ -828,6 +843,10 @@
         e.preventDefault();
         if (prologue.active) finishPrologue();
         setDevMode(!app.devMode);
+      } else if (k === '0') {
+        e.preventDefault();
+        jumpToDevStage('map');
+        showDevToast('🔧 已直达大地图（点击底图任意处可拾取坐标）');
       } else if (k >= '1' && k <= '7') {
         e.preventDefault();
         jumpToDevStage(Number(k));
@@ -835,11 +854,15 @@
       }
     });
 
-    // URL 参数直达：?stage=1~5 或 ?dev=1
+    // URL 参数直达：?stage=map 或 ?stage=1~7 或 ?dev=1
     const urlParams = new URLSearchParams(window.location.search);
-    const paramStage = Number(urlParams.get('stage'));
+    const rawParamStage = (urlParams.get('stage') || '').trim().toLowerCase();
+    const paramStage = Number(rawParamStage);
     const paramDev = urlParams.get('dev') === '1';
-    if (paramStage >= 1 && paramStage <= 7) {
+    if (rawParamStage === 'map') {
+      jumpToDevStage('map');
+      showDevToast('🔧 URL 参数直达大地图（点击底图可拾取坐标）');
+    } else if (paramStage >= 1 && paramStage <= 7) {
       jumpToDevStage(paramStage);
       showDevToast(`🔧 URL 参数直达第 ${paramStage} 关`);
     } else {
