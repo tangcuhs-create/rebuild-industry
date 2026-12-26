@@ -62,6 +62,7 @@
         saltLab.steams = [];
         saltLab.flames = [];
         saltLab.crystals = [];
+        if (typeof initSalt1Lab === 'function') initSalt1Lab();
       }
       const slider = document.getElementById('salt-fire-slider');
       if (slider) slider.value = String(saltLab.fire);
@@ -114,6 +115,11 @@
     })();
 
     function enterSaltLab() {
+      if (saltLab.step === 1 && typeof enterSalt1Lab === 'function') {
+        updateSaltUI();
+        enterSalt1Lab();
+        return;
+      }
       resizeSaltCanvas();
       updateSaltUI();
       if (!saltLab.rafId) {
@@ -164,7 +170,18 @@
         el.classList.toggle('is-done', st < saltLab.step || (saltLab.ended && !saltLab.failedType));
       });
 
-      document.getElementById('salt-ctrl-1').classList.toggle('hidden', saltLab.step !== 1);
+      const s1Wrap = document.getElementById('salt1-stage-wrap');
+      const legacyWrap = document.getElementById('salt-legacy-wrap');
+      const useSalt1 = Boolean(s1Wrap && typeof enterSalt1Lab === 'function');
+      if (s1Wrap) s1Wrap.classList.toggle('hidden', !useSalt1 || saltLab.step !== 1);
+      if (legacyWrap) legacyWrap.classList.toggle('hidden', useSalt1 && saltLab.step === 1);
+      if (useSalt1 && saltLab.step === 1 && app.stage === 4) {
+        requestAnimationFrame(() => enterSalt1Lab());
+      } else if (useSalt1 && saltLab.step !== 1 && app.stage === 4 && !saltLab.rafId) {
+        requestAnimationFrame(() => enterSaltLab());
+      }
+
+      document.getElementById('salt-ctrl-1').classList.toggle('hidden', useSalt1 || saltLab.step !== 1);
       document.getElementById('salt-ctrl-2').classList.toggle('hidden', saltLab.step !== 2);
       document.getElementById('salt-ctrl-3').classList.toggle('hidden', saltLab.step !== 3);
 
@@ -412,7 +429,7 @@
     }
 
     function saltLoop(ts) {
-      if (app.stage !== 4) {
+      if (app.stage !== 4 || (saltLab.step === 1 && typeof enterSalt1Lab === 'function')) {
         saltLab.rafId = null;
         return;
       }
