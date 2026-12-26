@@ -2723,7 +2723,7 @@
 
 
     /* =========================================================================
-       12. 顶栏返回地图胶囊 & MC 像素风工业重启大地图（#stage-map）
+       12. 顶栏返回地图胶囊 & 宽屏沉浸式 MC 像素风大地图（#stage-map）
     ========================================================================= */
     .pill-btn.is-map-back {
       border-color: rgba(214, 171, 98, 0.45);
@@ -2742,43 +2742,45 @@
 
     body.is-map-active .stage-viewport {
       max-width: 100%;
-      padding: 66px 20px 24px;
+      padding: 68px 28px 24px;
     }
 
     .map-stage {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 0 14px;
+      padding: 0;
     }
 
     .map-layout {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 28px;
+      gap: 30px;
+      width: 100%;
       min-height: calc(100dvh - 96px);
     }
 
     .map-canvas-col {
-      flex: 0 0 auto;
+      flex: 1 1 68%;
+      min-width: 0;
       display: flex;
       justify-content: center;
       align-items: center;
     }
 
+    /* 宽屏自然贴合底图尺寸（不锁 9:16、去硬边框，融入深蓝星图背景） */
     .world-map-frame {
       position: relative;
-      aspect-ratio: 9 / 16;
-      height: min(calc(100dvh - 96px), 780px);
-      max-width: calc(100vw - 28px);
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1.5px solid rgba(214, 171, 98, 0.36);
-      background: #0b1624;
-      box-shadow:
-        0 20px 52px rgba(4, 10, 18, 0.72),
-        0 0 0 1px rgba(235, 208, 151, 0.12) inset;
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+      line-height: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      border-radius: 16px;
+      overflow: visible;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -2789,9 +2791,11 @@
 
     .world-map-img {
       display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: calc(100dvh - 104px);
+      border-radius: 16px;
       pointer-events: none;
     }
 
@@ -2817,13 +2821,14 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 16;
-      padding: 4px 11px;
+      padding: 4px 12px;
       border-radius: 999px;
       background: rgba(10, 18, 28, 0.86);
       border: 1px solid rgba(214, 171, 98, 0.55);
       color: var(--brass-bright);
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: 11px;
+      line-height: 1.4;
       white-space: nowrap;
       pointer-events: none;
       backdrop-filter: blur(8px);
@@ -2852,163 +2857,249 @@
       100% { transform: scale(2.4); opacity: 0; }
     }
 
-    /* 地图节点标记 */
+    /* 轻量化精致铭牌 + 底部发光光环（锚点精准对齐光环圆心） */
     .map-node {
       position: absolute;
-      transform: translate(-50%, -50%);
+      transform: translate(-50%, calc(-100% + 11px));
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 6px;
       padding: 0;
       border: none;
       background: transparent;
       color: var(--text-main);
       cursor: pointer;
       z-index: 9;
+      line-height: 1.2;
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .map-node:hover {
-      transform: translate(-50%, -54%) scale(1.06);
-      z-index: 14;
+      transform: translate(-50%, calc(-100% + 9px)) scale(1.05);
+      z-index: 15;
     }
 
     .map-node.is-selected {
-      transform: translate(-50%, -54%) scale(1.08);
-      z-index: 15;
+      transform: translate(-50%, calc(-100% + 9px)) scale(1.07);
+      z-index: 16;
+    }
+
+    .map-node-plate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 10px 4px;
+      border-radius: 10px;
+      background: rgba(10, 19, 31, 0.84);
+      border: 1px solid rgba(214, 171, 98, 0.46);
+      box-shadow: 0 6px 18px rgba(4, 10, 18, 0.62), inset 0 1px 0 rgba(255, 240, 200, 0.14);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .map-node.theme-emerald .map-node-plate {
+      border-color: rgba(96, 179, 147, 0.56);
+    }
+
+    .map-node.theme-sky .map-node-plate {
+      border-color: rgba(108, 168, 222, 0.56);
+    }
+
+    .map-node.theme-amber .map-node-plate {
+      border-color: rgba(223, 159, 76, 0.52);
+    }
+
+    .map-node.is-locked .map-node-plate {
+      background: rgba(11, 19, 29, 0.72);
+      border-color: rgba(148, 168, 188, 0.3);
+      box-shadow: 0 4px 12px rgba(4, 10, 18, 0.48);
+    }
+
+    .map-node.is-selected .map-node-plate {
+      background: rgba(14, 27, 42, 0.94);
+      border-color: var(--brass-bright);
+      box-shadow: 0 8px 22px rgba(4, 10, 18, 0.74), 0 0 14px rgba(214, 171, 98, 0.32);
+    }
+
+    .map-node.theme-emerald.is-selected .map-node-plate {
+      border-color: #7ee0bc;
+      box-shadow: 0 8px 22px rgba(4, 10, 18, 0.74), 0 0 14px rgba(96, 179, 147, 0.36);
+    }
+
+    .map-node-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+    }
+
+    .map-node.is-locked .map-node-name {
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .map-node.is-selected .map-node-name {
+      color: var(--brass-bright);
+    }
+
+    .map-node.theme-emerald.is-selected .map-node-name {
+      color: #8ce5c4;
+    }
+
+    .map-node-lock {
+      font-size: 10px;
+      opacity: 0.9;
     }
 
     .map-node-stars {
       display: inline-flex;
       gap: 2px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(8, 15, 24, 0.78);
-      border: 1px solid rgba(214, 171, 98, 0.28);
       font-size: 10px;
-      line-height: 1.2;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      line-height: 1;
+    }
+
+    .map-node-sub {
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      color: rgba(148, 168, 188, 0.76);
+      line-height: 1.1;
+    }
+
+    .map-node-sub.is-prep {
+      color: #f0bc75;
     }
 
     .map-star {
-      color: rgba(148, 168, 188, 0.38);
+      color: rgba(148, 168, 188, 0.36);
       transition: color 0.2s ease, text-shadow 0.2s ease;
     }
 
     .map-star.is-lit {
       color: #f3c969;
-      text-shadow: 0 0 8px rgba(243, 201, 105, 0.65);
+      text-shadow: 0 0 8px rgba(243, 201, 105, 0.68);
     }
 
-    .map-node-orb {
+    /* 建筑锚点处的柔和圆形呼吸光环 */
+    .map-node-ring {
       position: relative;
-      width: 42px;
-      height: 42px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(155deg, rgba(24, 42, 60, 0.94), rgba(11, 20, 32, 0.94));
-      border: 2px solid var(--brass);
-      box-shadow: 0 6px 18px rgba(4, 10, 18, 0.68), inset 0 1px 2px rgba(255, 244, 210, 0.24);
-      backdrop-filter: blur(6px);
+      border: 2px solid rgba(214, 171, 98, 0.85);
+      background: radial-gradient(circle, rgba(235, 208, 151, 0.36) 0%, rgba(214, 171, 98, 0.08) 70%, transparent 100%);
+      box-shadow: 0 0 12px rgba(214, 171, 98, 0.48);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
 
-    .map-node.theme-emerald .map-node-orb {
-      border-color: var(--emerald);
-      box-shadow: 0 6px 18px rgba(4, 10, 18, 0.68), 0 0 14px rgba(96, 179, 147, 0.28);
+    .map-node.theme-emerald .map-node-ring {
+      border-color: rgba(96, 179, 147, 0.9);
+      background: radial-gradient(circle, rgba(132, 223, 192, 0.38) 0%, rgba(96, 179, 147, 0.08) 70%, transparent 100%);
+      box-shadow: 0 0 12px rgba(96, 179, 147, 0.5);
     }
 
-    .map-node.theme-sky .map-node-orb {
-      border-color: var(--sky);
-      box-shadow: 0 6px 18px rgba(4, 10, 18, 0.68), 0 0 14px rgba(108, 168, 222, 0.28);
+    .map-node.theme-sky .map-node-ring {
+      border-color: rgba(108, 168, 222, 0.9);
+      background: radial-gradient(circle, rgba(154, 208, 252, 0.38) 0%, rgba(108, 168, 222, 0.08) 70%, transparent 100%);
+      box-shadow: 0 0 12px rgba(108, 168, 222, 0.5);
     }
 
-    .map-node.theme-amber .map-node-orb {
-      border-color: var(--amber);
-      box-shadow: 0 6px 18px rgba(4, 10, 18, 0.68), 0 0 14px rgba(223, 159, 76, 0.26);
+    .map-node.theme-amber .map-node-ring {
+      border-color: rgba(223, 159, 76, 0.85);
+      background: radial-gradient(circle, rgba(245, 198, 126, 0.34) 0%, rgba(223, 159, 76, 0.08) 70%, transparent 100%);
+      box-shadow: 0 0 12px rgba(223, 159, 76, 0.45);
     }
 
-    .map-node.is-locked .map-node-orb {
-      width: 36px;
-      height: 36px;
-      border-color: rgba(148, 168, 188, 0.42);
-      background: rgba(14, 22, 32, 0.72);
-      box-shadow: 0 4px 12px rgba(4, 10, 18, 0.55);
-      filter: saturate(0.45);
+    .map-node.is-locked .map-node-ring {
+      width: 16px;
+      height: 16px;
+      border-width: 1.5px;
+      border-color: rgba(148, 168, 188, 0.52);
+      background: radial-gradient(circle, rgba(148, 168, 188, 0.26) 0%, transparent 72%);
+      box-shadow: 0 0 8px rgba(148, 168, 188, 0.26);
     }
 
-    .map-node-icon {
-      font-size: 19px;
-      line-height: 1;
-    }
-
-    .map-node.is-locked .map-node-icon {
-      font-size: 15px;
-      opacity: 0.85;
-    }
-
-    .map-node-pulse {
-      display: none;
-      position: absolute;
-      inset: -7px;
+    .map-node-ring-core {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      border: 2px solid var(--brass-bright);
-      opacity: 0.85;
-      pointer-events: none;
+      background: #f6dc9c;
+      box-shadow: 0 0 8px #f6dc9c;
     }
 
-    .map-node.theme-emerald .map-node-pulse { border-color: var(--emerald); }
-    .map-node.theme-sky .map-node-pulse { border-color: var(--sky); }
-    .map-node.theme-amber .map-node-pulse { border-color: var(--amber); }
+    .map-node.theme-emerald .map-node-ring-core {
+      background: #8ee8c8;
+      box-shadow: 0 0 8px #8ee8c8;
+    }
 
-    .map-node.is-selected .map-node-pulse {
+    .map-node.theme-sky .map-node-ring-core {
+      background: #9ad2ff;
+      box-shadow: 0 0 8px #9ad2ff;
+    }
+
+    .map-node.is-locked .map-node-ring-core {
+      width: 4px;
+      height: 4px;
+      background: rgba(180, 198, 216, 0.72);
+      box-shadow: none;
+    }
+
+    .map-node-ring-pulse {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(235, 208, 151, 0.65);
+      opacity: 0.45;
+      pointer-events: none;
+      animation: mapPulseRing 2.6s ease-out infinite;
+    }
+
+    .map-node.theme-emerald .map-node-ring-pulse { border-color: rgba(96, 179, 147, 0.78); }
+    .map-node.theme-sky .map-node-ring-pulse { border-color: rgba(108, 168, 222, 0.78); }
+    .map-node.theme-amber .map-node-ring-pulse { border-color: rgba(223, 159, 76, 0.72); }
+    .map-node.is-locked .map-node-ring-pulse { display: none; }
+
+    .map-node.is-selected .map-node-ring {
+      transform: scale(1.28);
+      box-shadow: 0 0 20px rgba(243, 201, 105, 0.78);
+    }
+
+    .map-node.theme-emerald.is-selected .map-node-ring {
+      box-shadow: 0 0 20px rgba(96, 179, 147, 0.82);
+    }
+
+    .map-node.is-selected .map-node-ring-pulse {
       display: block;
-      animation: mapPulseRing 1.9s ease-out infinite;
+      inset: -8px;
+      border-width: 2px;
+      animation: mapPulseRing 1.55s ease-out infinite;
     }
 
     @keyframes mapPulseRing {
-      0% { transform: scale(0.92); opacity: 0.9; }
-      70% { transform: scale(1.26); opacity: 0.16; }
-      100% { transform: scale(1.34); opacity: 0; }
+      0% { transform: scale(0.85); opacity: 0.9; }
+      75% { transform: scale(1.48); opacity: 0.14; }
+      100% { transform: scale(1.6); opacity: 0; }
     }
 
-    .map-node-label {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(9, 17, 27, 0.84);
-      border: 1px solid rgba(214, 171, 98, 0.34);
-      color: var(--text-main);
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(4, 10, 18, 0.55);
-      backdrop-filter: blur(6px);
-    }
-
-    .map-node.is-locked .map-node-label {
-      border-color: rgba(148, 168, 188, 0.24);
-      color: var(--text-dim);
-      font-weight: 500;
-    }
-
-    .map-node.is-selected .map-node-label {
-      border-color: var(--brass-bright);
-      color: var(--brass-bright);
-      background: rgba(14, 26, 40, 0.94);
-    }
-
-    /* 右侧复古黄铜手记详情面板（桌面固定双栏） */
+    /* 右侧复古黄铜手记详情面板（桌面固定 360px~400px 悬浮） */
     .map-detail-panel {
-      flex: 1 1 360px;
-      max-width: 430px;
-      min-width: 310px;
+      flex: 0 0 380px;
+      width: 380px;
+      max-width: 400px;
+      min-width: 360px;
       padding: 22px 22px 20px;
       text-align: left;
       border-radius: 18px;
-      background: linear-gradient(165deg, rgba(17, 30, 45, 0.92), rgba(10, 19, 30, 0.94));
-      border: 1px solid rgba(214, 171, 98, 0.34);
+      background: linear-gradient(165deg, rgba(17, 30, 45, 0.9), rgba(10, 19, 30, 0.93));
+      border: 1px solid rgba(214, 171, 98, 0.36);
       box-shadow: 0 20px 48px rgba(4, 10, 18, 0.58), inset 0 1px 0 rgba(255, 240, 200, 0.1);
       backdrop-filter: blur(14px);
     }
@@ -3200,15 +3291,10 @@
       display: none;
     }
 
-    /* 移动端（<= 780px）：地图居中撑满，点击节点弹出底部毛玻璃手记抽屉 */
-    @media (max-width: 780px) {
+    /* 移动端与窄屏（<= 900px）：全屏地图居中 + 点击节点弹出底部毛玻璃手记抽屉 */
+    @media (max-width: 900px) {
       body.is-map-active .stage-viewport {
-        padding-top: 62px;
-        padding-bottom: 12px;
-      }
-
-      .map-stage {
-        padding: 0 10px;
+        padding: 62px 10px 14px;
       }
 
       .map-layout {
@@ -3217,23 +3303,28 @@
         min-height: calc(100dvh - 80px);
       }
 
+      .map-canvas-col {
+        flex: 0 0 auto;
+        width: 100%;
+      }
+
       .world-map-frame {
-        height: min(calc(100dvh - 84px), 172vw);
-        max-width: calc(100vw - 20px);
+        border: 1.5px solid rgba(214, 171, 98, 0.32);
+        background: #0b1624;
+        box-shadow: 0 18px 44px rgba(4, 10, 18, 0.68);
+        overflow: hidden;
       }
 
-      .map-node-orb {
-        width: 38px;
-        height: 38px;
+      .world-map-img {
+        max-height: calc(100dvh - 86px);
       }
 
-      .map-node-icon {
-        font-size: 17px;
+      .map-node-plate {
+        padding: 4px 8px 3px;
       }
 
-      .map-node-label {
+      .map-node-name {
         font-size: 10.5px;
-        padding: 2px 7px;
       }
 
       .map-mobile-backdrop {
@@ -3254,6 +3345,7 @@
         left: 10px;
         right: 10px;
         bottom: 10px;
+        width: auto;
         max-width: none;
         min-width: 0;
         max-height: 76dvh;

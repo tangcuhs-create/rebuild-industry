@@ -233,7 +233,7 @@
     const STAGE2_TRANSITION_IMAGE = './images/p5.webp';
 
     function handleImgFallback(imgEl, placeholderKey) {
-const exts = ['.webp', '.jpg', '.jpeg', '.png', '.jpg.webp'];
+      const exts = ['.webp', '.jpg', '.jpeg', '.png', '.jpg.webp'];
       const step = Number(imgEl.dataset.fbStep || 0);
       const base = imgEl.dataset.basePath || (imgEl.getAttribute('src') || '').replace(/\.(webp|jpg|png)$/i, '');
       imgEl.dataset.basePath = base;

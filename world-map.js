@@ -1,5 +1,5 @@
     /* =========================================================================
-       世界大地图模块（#stage-map · MC像素风 9:16 大地图 + 6 节点 + 调试坐标拾取器）
+       世界大地图模块（#stage-map · 宽屏/竖屏自适应 MC 像素风大地图 + 精致铭牌节点 + 调试坐标拾取器）
     ========================================================================= */
     const WORLD_MAP_NODES = [
       {
@@ -10,6 +10,8 @@
         icon: '🏕',
         left: 48,
         top: 88,
+        wideLeft: 47.5,
+        wideTop: 86.5,
         tag: '可选教程',
         theme: 'emerald',
         playable: true,
@@ -31,6 +33,8 @@
         icon: '🧂',
         left: 52,
         top: 74,
+        wideLeft: 32.5,
+        wideTop: 75.5,
         tag: '核心主线',
         theme: 'brass',
         playable: true,
@@ -52,6 +56,8 @@
         icon: '💧',
         left: 85,
         top: 69,
+        wideLeft: 61.5,
+        wideTop: 59.5,
         tag: '支线副本',
         theme: 'sky',
         playable: true,
@@ -75,6 +81,8 @@
         icon: '⛵',
         left: 20,
         top: 68,
+        wideLeft: 16.5,
+        wideTop: 69.5,
         tag: '待解锁',
         theme: 'locked',
         playable: false,
@@ -95,6 +103,8 @@
         icon: '🔥',
         left: 45,
         top: 43,
+        wideLeft: 32.0,
+        wideTop: 46.5,
         tag: '核心主线 · 筹备中',
         theme: 'amber',
         playable: false,
@@ -116,6 +126,8 @@
         icon: '⚙️',
         left: 70,
         top: 14,
+        wideLeft: 48.5,
+        wideTop: 31.5,
         tag: '待解锁',
         theme: 'locked',
         playable: false,
@@ -134,8 +146,22 @@
     const worldMapState = {
       selectedId: null,
       mobileSheetOpen: false,
-      pickerBound: false
+      pickerBound: false,
+      isWideLoaded: false,
+      lastMode: null,
+      loadToken: 0
     };
+
+    function isDesktopMapMode() {
+      return window.innerWidth > 900;
+    }
+
+    function getNodeMapPos(node) {
+      if (worldMapState.isWideLoaded && typeof node.wideLeft === 'number' && typeof node.wideTop === 'number') {
+        return { left: node.wideLeft, top: node.wideTop };
+      }
+      return { left: node.left, top: node.top };
+    }
 
     function isWorldMapNodeUnlocked(node) {
       if (!node) return false;
@@ -159,6 +185,70 @@
       return 'glass';
     }
 
+    function ensureWorldMapImage(forceReload = false) {
+      const img = document.getElementById('world-map-img');
+      if (!img) return;
+      const mode = isDesktopMapMode() ? 'wide' : 'portrait';
+      if (!forceReload && worldMapState.lastMode === mode && img.dataset.loadedInit === '1') return;
+
+      worldMapState.lastMode = mode;
+      img.dataset.loadedInit = '1';
+      const token = ++worldMapState.loadToken;
+
+      const candidates = mode === 'wide'
+        ? [
+            './images/world_map_wide.webp',
+            './images/world_map_wide.jpg',
+            './images/world_map_wide.jpeg',
+            './images/world_map_wide.png',
+            './images/world_map.webp',
+            './images/world_map.jpg',
+            './images/world_map.jpeg',
+            './images/world_map.png'
+          ]
+        : [
+            './images/world_map.webp',
+            './images/world_map.jpg',
+            './images/world_map.jpeg',
+            './images/world_map.png',
+            './images/world_map_wide.webp',
+            './images/world_map_wide.jpg',
+            './images/world_map_wide.jpeg',
+            './images/world_map_wide.png'
+          ];
+
+      let idx = 0;
+
+      img.onload = function () {
+        if (token !== worldMapState.loadToken) return;
+        const srcStr = img.currentSrc || img.src || '';
+        const wideByName = srcStr.includes('world_map_wide');
+        const wideByRatio = img.naturalWidth > 0 && img.naturalHeight > 0 && img.naturalWidth > img.naturalHeight;
+        const nextIsWide = Boolean(wideByName || wideByRatio);
+        if (worldMapState.isWideLoaded !== nextIsWide) {
+          worldMapState.isWideLoaded = nextIsWide;
+          renderWorldMapNodesAndLinks();
+        }
+      };
+
+      img.onerror = function () {
+        if (token !== worldMapState.loadToken) return;
+        idx += 1;
+        if (idx < candidates.length) {
+          img.src = candidates[idx];
+        } else {
+          img.onerror = null;
+          worldMapState.isWideLoaded = false;
+          if (typeof buildPlaceholderIllustration === 'function') {
+            img.src = buildPlaceholderIllustration('world_map');
+          }
+          renderWorldMapNodesAndLinks();
+        }
+      };
+
+      img.src = candidates[0];
+    }
+
     function renderWorldMapLinks() {
       const svg = document.getElementById('world-map-links');
       if (!svg) return;
@@ -166,18 +256,20 @@
       const ors = WORLD_MAP_NODES.find(n => n.id === 'ors');
       if (!salt || !ors) return;
 
+      const pSalt = getNodeMapPos(salt);
+      const pOrs = getNodeMapPos(ors);
       const orsOpen = isWorldMapNodeUnlocked(ors);
-      const midX = ((salt.left + ors.left) / 2).toFixed(1);
-      const midY = (Math.min(salt.top, ors.top) - 4.5).toFixed(1);
+      const midX = ((pSalt.left + pOrs.left) / 2).toFixed(1);
+      const midY = (Math.min(pSalt.top, pOrs.top) - 4.2).toFixed(1);
 
       svg.innerHTML = `
         <path
-          d="M ${salt.left} ${salt.top} Q ${midX} ${midY} ${ors.left} ${ors.top}"
+          d="M ${pSalt.left} ${pSalt.top} Q ${midX} ${midY} ${pOrs.left} ${pOrs.top}"
           fill="none"
           stroke="${orsOpen ? 'rgba(96, 179, 147, 0.92)' : 'rgba(214, 171, 98, 0.56)'}"
-          stroke-width="0.95"
+          stroke-width="0.72"
           stroke-linecap="round"
-          stroke-dasharray="1.8 1.5"
+          stroke-dasharray="1.4 1.2"
         />
       `;
     }
@@ -314,7 +406,7 @@
       });
       renderWorldMapDetail(nodeId);
 
-      const isMobile = window.matchMedia('(max-width: 780px)').matches;
+      const isMobile = !isDesktopMapMode();
       const panel = document.getElementById('map-detail-panel');
       const backdrop = document.getElementById('map-mobile-backdrop');
       if (isMobile && openMobileSheet && panel) {
@@ -336,6 +428,18 @@
           backdrop.classList.add('hidden');
         });
       }
+
+      window.addEventListener('resize', () => {
+        if (app.stage === 'map') {
+          ensureWorldMapImage(false);
+          if (isDesktopMapMode()) {
+            const panel = document.getElementById('map-detail-panel');
+            if (panel) panel.classList.remove('is-mobile-open');
+            if (backdrop) backdrop.classList.add('hidden');
+          }
+        }
+      });
+
       if (!frame) return;
       worldMapState.pickerBound = true;
 
@@ -346,9 +450,10 @@
         if (!rect.width || !rect.height) return;
         const leftPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)).toFixed(1);
         const topPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100)).toFixed(1);
-        const msg = `📍 坐标：left: ${leftPct}%; top: ${topPct}%`;
+        const modeTag = worldMapState.isWideLoaded ? '宽屏' : '竖屏';
+        const msg = `📍 坐标(${modeTag})：left: ${leftPct}%; top: ${topPct}%`;
         if (typeof showDevToast === 'function') showDevToast(msg);
-        console.log(`[WorldMap Picker] ${msg}`);
+        console.log(`[WorldMap Picker][${modeTag}] left: ${leftPct}%, top: ${topPct}%`);
 
         const ping = document.createElement('span');
         ping.className = 'map-dev-ping';
@@ -359,29 +464,9 @@
       });
     }
 
-    function ensureWorldMapImage() {
-      const img = document.getElementById('world-map-img');
-      if (!img || img.dataset.loadedInit === '1') return;
-      img.dataset.loadedInit = '1';
-      img.onerror = function () {
-        if (typeof handleImgFallback === 'function') {
-          handleImgFallback(img, 'world_map');
-        }
-      };
-      img.src = img.dataset.src || './images/world_map.webp';
-    }
-
-    function renderWorldMap() {
-      ensureWorldMapImage();
-      bindWorldMapPicker();
-      if (typeof syncMapStarsFromProgress === 'function') syncMapStarsFromProgress();
-
+    function renderWorldMapNodesAndLinks() {
       const container = document.getElementById('world-map-nodes');
       if (!container) return;
-
-      if (!worldMapState.selectedId) {
-        worldMapState.selectedId = getDefaultSelectedMapNodeId();
-      }
 
       renderWorldMapLinks();
 
@@ -390,30 +475,39 @@
         const stars = getWorldMapNodeStars(node.id);
         const isSelected = worldMapState.selectedId === node.id;
         const isLockedStyle = !unlocked && !node.previewPrinciple;
-        const showStars = node.playable;
+        const pos = getNodeMapPos(node);
 
-        const starsHtml = showStars
-          ? `<span class="map-node-stars" aria-hidden="true">
-              ${[1, 2, 3].map(i => `<span class="map-star ${i <= stars ? 'is-lit' : ''}">★</span>`).join('')}
-            </span>`
-          : '';
+        let subHtml = '';
+        if (node.playable && unlocked) {
+          subHtml = `<span class="map-node-stars" aria-hidden="true">
+            ${[1, 2, 3].map(i => `<span class="map-star ${i <= stars ? 'is-lit' : ''}">★</span>`).join('')}
+          </span>`;
+        } else if (node.previewPrinciple) {
+          subHtml = `<span class="map-node-sub is-prep">筹备中</span>`;
+        } else {
+          subHtml = `<span class="map-node-sub">待解锁</span>`;
+        }
 
-        const badgeIcon = isLockedStyle ? '🔒' : node.icon;
+        const titleHtml = isLockedStyle
+          ? `<span class="map-node-lock">🔒</span>${node.shortTitle}`
+          : node.shortTitle;
 
         return `
           <button
             type="button"
             class="map-node theme-${node.theme} ${isSelected ? 'is-selected' : ''} ${isLockedStyle ? 'is-locked' : 'is-playable'} ${stars > 0 ? 'is-cleared' : ''}"
             data-node-id="${node.id}"
-            style="left:${node.left}%; top:${node.top}%;"
+            style="left:${pos.left}%; top:${pos.top}%;"
             aria-label="${node.title}"
           >
-            ${starsHtml}
-            <span class="map-node-orb">
-              <span class="map-node-pulse" aria-hidden="true"></span>
-              <span class="map-node-icon">${badgeIcon}</span>
+            <span class="map-node-plate">
+              <span class="map-node-name">${titleHtml}</span>
+              ${subHtml}
             </span>
-            <span class="map-node-label">${node.shortTitle}</span>
+            <span class="map-node-ring" aria-hidden="true">
+              <span class="map-node-ring-pulse"></span>
+              <span class="map-node-ring-core"></span>
+            </span>
           </button>
         `;
       }).join('');
@@ -424,11 +518,22 @@
           selectWorldMapNode(btn.dataset.nodeId, true);
         });
       });
+    }
 
-      const isMobile = window.matchMedia('(max-width: 780px)').matches;
+    function renderWorldMap() {
+      bindWorldMapPicker();
+      if (typeof syncMapStarsFromProgress === 'function') syncMapStarsFromProgress();
+
+      if (!worldMapState.selectedId) {
+        worldMapState.selectedId = getDefaultSelectedMapNodeId();
+      }
+
+      ensureWorldMapImage(false);
+      renderWorldMapNodesAndLinks();
+
       const panel = document.getElementById('map-detail-panel');
       const backdrop = document.getElementById('map-mobile-backdrop');
-      if (!isMobile && panel) {
+      if (isDesktopMapMode() && panel) {
         panel.classList.remove('is-mobile-open');
         if (backdrop) backdrop.classList.add('hidden');
       }

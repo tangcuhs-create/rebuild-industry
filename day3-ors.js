@@ -399,7 +399,7 @@
             '你用最朴素的开水 + 3.5g 精盐 + 20g 糖，靠小肠 SGLT1 协同转运体硬生生把水分拉回了血管。这才是古代穿越真正性价比最高、救命无数的现代医学王牌！',
             `
               <button type="button" class="ghost-btn" onclick="openPrinciple('ors')">📖 查看 SGLT1 药理机制</button>
-      <button type="button" class="cta-btn" style="padding:10px 22px; font-size:13.5px;" onclick="goToStage('map')">🗺 返回大地图 →</button>
+              <button type="button" class="cta-btn" style="padding:10px 22px; font-size:13.5px;" onclick="goToStage('map')">🗺 返回大地图 →</button>
             `
           );
         }
