@@ -159,6 +159,9 @@
         <div class="result-text">${text}</div>
         ${actionsHtml ? `<div class="result-actions">${actionsHtml}</div>` : ''}
       `;
+      if (window.innerWidth <= 768 && typeof fb.scrollIntoView === 'function') {
+        requestAnimationFrame(() => fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+      }
     }
 
     function hideOrsFeedback() {
@@ -457,7 +460,8 @@
       const sinY = Math.sin(orsLab.camYaw);
       const cosP = Math.cos(orsLab.camPitch);
       const sinP = Math.sin(orsLab.camPitch);
-      const scale = Math.min(w, h) * 0.060 * orsLab.camZoom;
+      const mobileOverviewBoost = (w < 480 && orsLab.overviewMode) ? 1.12 : 1.0;
+      const scale = Math.min(w, h) * 0.060 * orsLab.camZoom * mobileOverviewBoost;
       const ox = w * 0.5;
       const oy = h * (orsLab.overviewMode ? 0.57 : 0.60);
 

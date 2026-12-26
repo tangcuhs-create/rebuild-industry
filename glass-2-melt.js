@@ -400,7 +400,7 @@
 
       const cosY = Math.cos(glass2Lab.camYaw), sinY = Math.sin(glass2Lab.camYaw);
       const cosP = Math.cos(glass2Lab.camPitch), sinP = Math.sin(glass2Lab.camPitch);
-      const scale = Math.min(w / 20.5, h / 15.8);
+      const scale = w < 480 ? Math.min(w / 15.8, h / 13.8) : Math.min(w / 20.5, h / 15.8);
       const cx = w * 0.50;
       const cy = h * 0.49;
       const camX = 0.0, camY = 2.4, camZ = 0;

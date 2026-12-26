@@ -986,7 +986,7 @@
     document.querySelectorAll('[data-preview-principle]').forEach(btn => {
       btn.addEventListener('click', () => openPrinciple(btn.dataset.previewPrinciple));
     });
-    document.getElementById('btn-summary-tree').addEventListener('click', openTreeModal);
+    document.getElementById('btn-summary-tree').addEventListener('click', () => openTreeModal());
     document.getElementById('btn-summary-compass').addEventListener('click', () => openCompassRewardModal({ fromStage2: false }));
     document.getElementById('btn-replay-all').addEventListener('click', () => goToStage(1));
     const btnEnterDay2 = document.getElementById('btn-enter-day2');
@@ -994,5 +994,5 @@
     const btnEnterDay3 = document.getElementById('btn-enter-day3');
     if (btnEnterDay3) btnEnterDay3.addEventListener('click', () => goToStage(5));
     const btnEnterDay4 = document.getElementById('btn-enter-day4');
-    if (btnEnterDay4) btnEnterDay4.addEventListener('click', () => goToStage(6));
+    if (btnEnterDay4) btnEnterDay4.addEventListener('click', () => goToStage('glass'));
 

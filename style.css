@@ -3985,3 +3985,178 @@
         gap: 8px;
       }
     }
+
+
+    /* =====================================================================
+       MOBILE PORTRAIT POLISH (?v=mobile1, strictly <= 640px)
+       ===================================================================== */
+    @media (max-width: 640px) {
+      /* 1. 页面与卡片减边距，尽量一屏同显画布与主操作区 */
+      .stage-screen {
+        padding: 12px 10px 26px;
+      }
+      h2.stage-title {
+        font-size: 20px;
+        margin: 4px 0 6px;
+        line-height: 1.28;
+      }
+      .stage-prompt {
+        font-size: 12.5px;
+        margin: 0 0 10px;
+        line-height: 1.48;
+      }
+      .lab-card {
+        padding: 12px;
+      }
+
+      /* 2. 三联仪表盘保持 3 列并排，紧凑不换行 */
+      .salt-telemetry {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .salt-meter {
+        padding: 7px 8px;
+      }
+      .salt-meter-head {
+        font-size: 11px;
+        gap: 4px;
+      }
+      .salt-meter-val {
+        font-size: 11px;
+      }
+
+      /* 3. 画布容器紧凑高度 + 清理遮挡 3D 的角标与胶囊 */
+      .salt-canvas-wrap {
+        min-height: 250px !important;
+        max-height: 290px !important;
+        height: 270px !important;
+        margin-bottom: 10px;
+      }
+      .salt-stage-banner {
+        display: none !important;
+      }
+      .salt1-progress-pill {
+        top: 8px;
+        right: 8px;
+        font-size: 10.5px;
+        padding: 3px 8px;
+        max-width: 92%;
+      }
+      .salt-hint-pill {
+        bottom: 6px;
+        font-size: 10.5px;
+        padding: 3px 8px;
+        max-width: 92%;
+        line-height: 1.3;
+      }
+
+      /* 1-1 侧边槽位引导：左上角极简半透明叠放，不挡中央过滤塔 */
+      #salt1-slot-guide,
+      .salt1-slot-guide {
+        top: 8px;
+        left: 8px;
+        padding: 5px 6px;
+        gap: 3px;
+        min-width: 88px;
+        max-width: 112px;
+        font-size: 10px;
+        background: rgba(10, 18, 28, 0.72);
+        backdrop-filter: blur(4px);
+      }
+      #salt1-slot-guide .salt1-slot-row,
+      .salt1-slot-guide .salt1-slot-row {
+        font-size: 10px;
+        padding: 2px 5px;
+      }
+      #salt1-slot-guide .salt1-guide-dir,
+      .salt1-slot-guide .salt1-guide-dir {
+        font-size: 9.5px;
+      }
+
+      /* 1-3 右侧温度/浓缩标尺变窄贴边 */
+      .salt3-gauge {
+        right: 6px;
+        top: 38px;
+        bottom: 34px;
+        width: 44px;
+        padding: 6px 4px;
+        font-size: 9.5px;
+      }
+      .salt3-gauge-val,
+      .salt3-gauge-marks {
+        font-size: 9.5px;
+      }
+
+      /* 4. 1-1 & 2-1 原料卡片紧凑 2×2 网格 */
+      .salt1-material-grid,
+      .glass1-material-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px;
+      }
+      .salt1-mat-card,
+      .glass1-mat-card {
+        padding: 8px 9px;
+        gap: 7px;
+      }
+      .salt1-mat-icon,
+      .glass1-mat-icon {
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px;
+      }
+      .salt1-mat-icon svg,
+      .glass1-mat-icon svg {
+        width: 24px !important;
+        height: 24px !important;
+      }
+      .salt1-mat-name,
+      .glass1-mat-name {
+        font-size: 12px;
+        line-height: 1.25;
+      }
+      .salt1-mat-role,
+      .glass1-mat-hint {
+        font-size: 10.5px;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* 5. 操作按钮防挤压：主按钮占满整行，次要按钮两两并排 */
+      .salt1-actions:not(.hidden),
+      .salt2-phase-row:not(.hidden),
+      .salt3-fire-row:not(.hidden),
+      .salt3-actions:not(.hidden),
+      .glass1-actions:not(.hidden),
+      .glass2-actions:not(.hidden),
+      .glass3-actions:not(.hidden) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .salt1-actions .cta-btn,
+      .salt2-phase-row .cta-btn,
+      .salt3-fire-row .cta-btn,
+      .salt3-actions .cta-btn,
+      .glass1-actions .cta-btn,
+      .glass2-actions .cta-btn,
+      .glass3-actions .cta-btn {
+        flex: 1 1 100%;
+        font-size: 12.5px;
+        padding: 10px 12px;
+      }
+      .salt1-actions .ghost-btn,
+      .salt2-phase-row .ghost-btn,
+      .salt3-fire-row .ghost-btn,
+      .salt3-actions .ghost-btn,
+      .glass1-actions .ghost-btn,
+      .glass2-actions .ghost-btn,
+      .glass3-actions .ghost-btn {
+        flex: 1 1 44%;
+        font-size: 12.5px;
+        padding: 9px 10px;
+      }
+    }

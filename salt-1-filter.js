@@ -56,6 +56,9 @@
         <div class="result-text">${text}</div>
         ${actionsHtml ? `<div class="result-actions">${actionsHtml}</div>` : ''}
       `;
+      if (window.innerWidth <= 768 && typeof fb.scrollIntoView === 'function') {
+        requestAnimationFrame(() => fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+      }
     }
 
     function hideSaltFeedback() {
@@ -633,7 +636,7 @@
 
       const cosY = Math.cos(salt1Lab.camYaw), sinY = Math.sin(salt1Lab.camYaw);
       const cosP = Math.cos(salt1Lab.camPitch), sinP = Math.sin(salt1Lab.camPitch);
-      const scale = Math.min(w / 20.0, h / 14.2);
+      const scale = w < 480 ? Math.min(w / 15.6, h / 13.0) : Math.min(w / 20.0, h / 14.2);
       const cx = w * 0.54;
       const cy = h * 0.53;
       const camX = 1.1, camY = 4.4, camZ = 0;

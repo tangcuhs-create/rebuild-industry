@@ -505,7 +505,7 @@
       // 保守相机构图：经 360° 验证，上下左右留白均 >= 14%，右侧为竖向浓缩标尺留足空间
       const cosY = Math.cos(salt3Lab.camYaw), sinY = Math.sin(salt3Lab.camYaw);
       const cosP = Math.cos(salt3Lab.camPitch), sinP = Math.sin(salt3Lab.camPitch);
-      const scale = Math.min(w / 20.5, h / 15.8);
+      const scale = w < 480 ? Math.min(w / 15.8, h / 13.8) : Math.min(w / 20.5, h / 15.8);
       const cx = w * 0.46;
       const cy = h * 0.49;
       const camX = 0.0, camY = 2.5, camZ = 0;
