@@ -14,15 +14,15 @@
       feeding: false,
       ended: false,
       failedType: null,
-      overviewMode: false,
+      overviewMode: true,
       heroX: -11,
       camYaw: -0.48,
       camPitch: 0.42,
       targetYaw: -0.48,
       targetPitch: 0.42,
-      camX: -11,
-      camY: 3.8,
-      camZoom: 1.16,
+      camX: 0,
+      camY: 3.6,
+      camZoom: 0.56,
       dragging: false,
       dragLastX: 0,
       dragLastY: 0,
@@ -53,7 +53,10 @@
         orsLab.feeding = false;
         orsLab.ended = false;
         orsLab.failedType = null;
-        orsLab.overviewMode = false;
+        orsLab.overviewMode = true;
+        orsLab.camX = 0;
+        orsLab.camY = 3.6;
+        orsLab.camZoom = 0.56;
         orsLab.heroX = -11;
         orsLab.steams = [];
         orsLab.flames = [];
@@ -66,7 +69,7 @@
 
     function updateOrsCamBtn() {
       const btn = document.getElementById('btn-ors-cam-mode');
-      if (btn) btn.textContent = orsLab.overviewMode ? '🔍 聚焦当前工位' : '🌐 全景总览';
+      if (btn) btn.textContent = orsLab.overviewMode ? '🔍 局部特写' : '🌐 全景总览';
     }
 
     document.getElementById('btn-ors-cam-mode').addEventListener('click', () => {
@@ -125,6 +128,8 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       orsLab.w = rect.width;
       orsLab.h = rect.height;
+      orsCanvas.style.width = '100%';
+      orsCanvas.style.height = '100%';
       orsCanvas.width = Math.round(rect.width * dpr);
       orsCanvas.height = Math.round(rect.height * dpr);
       orsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -339,10 +344,12 @@
 
       const goalX = orsLab.overviewMode ? 0 : (orsLab.step === 1 ? -11 : (orsLab.step === 2 ? 0 : 11));
       const heroGoalX = orsLab.step === 1 ? -11 : (orsLab.step === 2 ? 0 : 11);
-      const goalZoom = orsLab.overviewMode ? 0.68 : 1.16;
+      const goalZoom = orsLab.overviewMode ? 0.56 : 1.16;
+      const goalCamY = orsLab.overviewMode ? 3.6 : 3.8;
       const lerp = 1 - Math.exp(-6.0 * dt);
       orsLab.camX += (goalX - orsLab.camX) * lerp;
       orsLab.heroX += (heroGoalX - orsLab.heroX) * (1 - Math.exp(-5.0 * dt));
+      orsLab.camY += (goalCamY - orsLab.camY) * lerp;
       orsLab.camZoom += (goalZoom - orsLab.camZoom) * lerp;
       orsLab.camYaw += (orsLab.targetYaw - orsLab.camYaw) * lerp;
       orsLab.camPitch += (orsLab.targetPitch - orsLab.camPitch) * lerp;
@@ -442,7 +449,7 @@
       const sinP = Math.sin(orsLab.camPitch);
       const scale = Math.min(w, h) * 0.060 * orsLab.camZoom;
       const ox = w * 0.5;
-      const oy = h * 0.60;
+      const oy = h * (orsLab.overviewMode ? 0.57 : 0.60);
 
       const proj = (wx, wy, wz) => {
         const dx = wx - orsLab.camX;

@@ -545,6 +545,7 @@
         4: 'stage-salt',
         5: 'stage-ors',
         6: 'stage-bellows',
+        glass: 'stage-glass',
         7: 'stage-4'
       };
 
@@ -567,6 +568,12 @@
       if (targetStage === 4) requestAnimationFrame(() => enterSaltLab());
       if (targetStage === 5) requestAnimationFrame(() => enterOrsLab());
       if (targetStage === 6) requestAnimationFrame(() => enterBellowsLab());
+      if (targetStage === 'glass') {
+        app.glassMistakes = 0;
+        requestAnimationFrame(() => {
+          if (typeof enterGlass1Lab === 'function') enterGlass1Lab(true);
+        });
+      }
       if (targetStage === 7) renderStage4();
     }
 
