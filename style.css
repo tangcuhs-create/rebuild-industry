@@ -3583,3 +3583,40 @@
         display: none;
       }
     }
+
+
+    /* 子关卡顶部三段进度胶囊 */
+    .lab-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lab-step {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: rgba(12, 22, 34, 0.78);
+      border: 1px solid rgba(148, 168, 188, 0.26);
+      transition: all 0.2s ease;
+    }
+
+    .lab-step.is-now {
+      color: var(--brass-bright);
+      background: rgba(214, 171, 98, 0.16);
+      border-color: rgba(214, 171, 98, 0.62);
+      box-shadow: 0 0 12px rgba(214, 171, 98, 0.24);
+    }
+
+    .lab-step.is-done {
+      color: #84dfc0;
+      background: rgba(96, 179, 147, 0.14);
+      border-color: rgba(96, 179, 147, 0.45);
+    }
