@@ -92,6 +92,8 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       salt1Lab.w = rect.width;
       salt1Lab.h = rect.height;
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
       const ctx = canvas.getContext('2d');
@@ -514,10 +516,10 @@
 
       const cosY = Math.cos(salt1Lab.camYaw), sinY = Math.sin(salt1Lab.camYaw);
       const cosP = Math.cos(salt1Lab.camPitch), sinP = Math.sin(salt1Lab.camPitch);
-      const scale = Math.min(w / 18.2, h / 12.6) * 1.06;
-      const cx = w * 0.50;
-      const cy = h * 0.56;
-      const camX = 1.0, camY = 4.6, camZ = 0;
+      const scale = Math.min(w / 20.0, h / 14.2);
+      const cx = w * 0.54;
+      const cy = h * 0.53;
+      const camX = 1.1, camY = 4.4, camZ = 0;
 
       function proj(x, y, z) {
         const dx = x - camX, dy = y - camY, dz = z - camZ;
