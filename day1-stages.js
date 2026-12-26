@@ -972,7 +972,7 @@
         { icon: '✨', name: '北斗测纬', earned: app.stage3Passed, sub: app.stage3Passed ? '已通过' : '待体验' },
         { icon: '🧂', name: '雪白精盐', earned: app.stage4Passed, sub: app.stage4Passed ? '已提纯' : '待体验' },
         { icon: '💧', name: '急诊救命', earned: app.stage5Passed, sub: app.stage5Passed ? 'ORS通关' : '待体验' },
-        { icon: '🔥', name: '烈焰风箱', earned: app.stage6Passed, sub: app.stage6Passed ? '1300℃达成' : '待体验' }
+        { icon: '🔥', name: '透明玻璃', earned: app.stageGlassPassed, sub: app.stageGlassPassed ? '退火出窑' : '待体验' }
       ];
       box.innerHTML = badges.map(b => `
         <div class="badge-card ${b.earned ? 'is-earned' : ''}">

@@ -10,8 +10,10 @@
       ashCount: 0,
       overdosed: false,
       decantProg: 0,        // 0 -> 1
+      decantTarget: 0,      // 当前目标进度（每次轻点 +0.25，4 勺满）
+      scoopCount: 0,        // 已平稳撇取勺数（0 -> 4）
+      decantAnimLeft: 0,    // 当前单勺竹管导流动画剩余时间（约 0.65 秒）
       turbulence: 0,        // 0 -> 1
-      holdingDecant: false,
       stirCooldown: 0,      // 秒，>0 表示沉淀被搅浑等待重新落底
       stirCount: 0,         // 本局搅浑次数，超过 2 次记 1 次 app.saltMistakes
       stirMistakeLogged: false,
@@ -45,8 +47,10 @@
       salt2Lab.ashCount = 0;
       salt2Lab.overdosed = false;
       salt2Lab.decantProg = 0;
+      salt2Lab.decantTarget = 0;
+      salt2Lab.scoopCount = 0;
+      salt2Lab.decantAnimLeft = 0;
       salt2Lab.turbulence = 0;
-      salt2Lab.holdingDecant = false;
       salt2Lab.stirCooldown = 0;
       salt2Lab.stirCount = 0;
       salt2Lab.stirMistakeLogged = false;
@@ -106,10 +110,7 @@
 
       canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
       window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
-      window.addEventListener('mouseup', () => {
-        endDrag();
-        stopSalt2Decant();
-      });
+      window.addEventListener('mouseup', endDrag);
       canvas.addEventListener('touchstart', e => {
         if (e.touches.length === 1) {
           e.preventDefault();
@@ -138,22 +139,7 @@
 
       const btnDecant = document.getElementById('btn-salt2-decant');
       if (btnDecant) {
-        btnDecant.addEventListener('contextmenu', e => e.preventDefault());
-        btnDecant.addEventListener('mousedown', e => {
-          e.preventDefault();
-          startSalt2Decant();
-        });
-        btnDecant.addEventListener('mouseup', stopSalt2Decant);
-        btnDecant.addEventListener('mouseleave', stopSalt2Decant);
-        btnDecant.addEventListener('touchstart', e => {
-          e.preventDefault();
-          startSalt2Decant();
-        }, { passive: false });
-        btnDecant.addEventListener('touchend', e => {
-          e.preventDefault();
-          stopSalt2Decant();
-        }, { passive: false });
-        btnDecant.addEventListener('touchcancel', stopSalt2Decant);
+        btnDecant.addEventListener('click', scoopSalt2Decant);
       }
     }
 
@@ -206,7 +192,7 @@
       // 过量判定（>= 6 勺翻车）
       if (salt2Lab.ashCount >= 6) {
         salt2Lab.overdosed = true;
-        salt2Lab.holdingDecant = false;
+        salt2Lab.decantAnimLeft = 0;
         salt2Lab.heroAction = 'panic';
         salt2Lab.heroActUntil = performance.now() + 3600;
         recordSalt2Mistake();
@@ -240,7 +226,7 @@
       }
     }
 
-    function startSalt2Decant() {
+    function scoopSalt2Decant() {
       if (salt2Lab.passed || salt2Lab.overdosed) return;
       if (salt2Lab.ashCount < 3) {
         salt2Lab.heroAction = 'panic';
@@ -249,7 +235,7 @@
           setSaltFeedback(
             'fail',
             '⏳ 苦卤还没除干净',
-            '苦卤还没除干净，继续滴加到 3～5 勺让沉淀充分析出，再开始平稳撇取上层清液。',
+            '苦卤还没除干净，继续滴加到 3～5 勺让沉淀充分析出，再开始分次撇取上层清液。',
             ''
           );
         }
@@ -257,20 +243,28 @@
       }
       if (salt2Lab.stirCooldown > 0) return;
       if (typeof hideSaltFeedback === 'function') hideSaltFeedback();
-      salt2Lab.holdingDecant = true;
-      renderSalt2Controls();
-    }
 
-    function stopSalt2Decant() {
-      if (!salt2Lab.holdingDecant) return;
-      salt2Lab.holdingDecant = false;
+      // 每次轻点增加 38% 扰动；若连续狂点顶满 100% 则搅浑沉淀
+      salt2Lab.turbulence = Math.min(1, salt2Lab.turbulence + 0.38);
+      if (salt2Lab.turbulence >= 1) {
+        triggerSalt2StirUp();
+        return;
+      }
+
+      salt2Lab.scoopCount = Math.min(4, salt2Lab.scoopCount + 1);
+      salt2Lab.decantTarget = Math.min(1, salt2Lab.scoopCount * 0.25);
+      salt2Lab.decantAnimLeft = 0.65;
+      salt2Lab.heroAction = 'work';
+      salt2Lab.heroActUntil = performance.now() + 750;
+      if (typeof kickGears === 'function') kickGears(6);
       renderSalt2Controls();
     }
 
     function triggerSalt2StirUp() {
-      salt2Lab.holdingDecant = false;
+      salt2Lab.decantAnimLeft = 0;
+      salt2Lab.decantTarget = salt2Lab.decantProg;
       salt2Lab.turbulence = 1;
-      salt2Lab.stirCooldown = 1.6;
+      salt2Lab.stirCooldown = 1.5;
       salt2Lab.stirCount += 1;
       salt2Lab.heroAction = 'panic';
       salt2Lab.heroActUntil = performance.now() + 1900;
@@ -295,8 +289,8 @@
       if (typeof setSaltFeedback === 'function') {
         setSaltFeedback(
           'fail',
-          '🌊 倒太急把缸底沉淀搅浑了！',
-          '水流太猛把刚沉实的白色沉淀冲了起来！稍等 1.5 秒待沉淀重新落底，改用「按住 1~2 秒 → 松手稳流 → 再按住」的节奏平稳撇清。',
+          '🌊 连续狂点把缸底沉淀搅浑了！',
+          '水流扰动太大，把刚沉实的白色沉淀重新冲了起来！稍等 1.5 秒待沉淀落底，等水面微澜平复再轻点下一勺。',
           ''
         );
       }
@@ -305,7 +299,9 @@
 
     function finishSalt2Pass() {
       salt2Lab.passed = true;
-      salt2Lab.holdingDecant = false;
+      salt2Lab.decantAnimLeft = 0;
+      salt2Lab.scoopCount = 4;
+      salt2Lab.decantTarget = 1;
       salt2Lab.decantProg = 1;
       salt2Lab.turbulence = 0;
       salt2Lab.heroAction = 'happy';
@@ -393,9 +389,9 @@
         } else if (salt2Lab.overdosed) {
           hintEl.textContent = '强碱翻车：请点击下方「重配卤水」，控制在 3～5 勺';
         } else if (salt2Lab.stirCooldown > 0) {
-          hintEl.textContent = '沉淀正在重新落底，稍等片刻再轻按撇清…';
+          hintEl.textContent = '沉淀正在重新落底，稍等 1.5 秒再轻点撇取…';
         } else if (inOptimal) {
-          hintEl.textContent = '✓ 苦卤已沉淀达标，按住「平稳撇取清液」（松手可降扰动）';
+          hintEl.textContent = '✓ 苦卤已沉淀达标，轻点分次撇取 4 勺清液（等水面平复再舀下一勺）';
         } else {
           hintEl.textContent = '可拖动 360° 旋转视角 · 先滴加 3～5 勺草木灰碱液沉淀苦卤';
         }
@@ -405,23 +401,24 @@
         btnAsh.disabled = salt2Lab.passed || salt2Lab.overdosed || salt2Lab.decantProg > 0.02;
       }
 
+      const isFlowing = salt2Lab.decantAnimLeft > 0 && salt2Lab.stirCooldown <= 0;
       if (stageBPanel) {
         stageBPanel.classList.toggle('is-ready', inOptimal && !salt2Lab.passed);
-        stageBPanel.classList.toggle('is-holding', salt2Lab.holdingDecant);
+        stageBPanel.classList.toggle('is-holding', isFlowing);
       }
 
       if (btnDecant) {
         btnDecant.disabled = salt2Lab.passed || salt2Lab.overdosed || salt2Lab.stirCooldown > 0;
         btnDecant.classList.toggle('is-locked', !inOptimal && !salt2Lab.passed);
-        btnDecant.classList.toggle('is-holding', salt2Lab.holdingDecant);
+        btnDecant.classList.toggle('is-holding', isFlowing);
         if (salt2Lab.passed) {
-          btnDecant.textContent = '✓ 清液已撇取完成';
+          btnDecant.textContent = '✓ 清液已撇取完成（4/4）';
         } else if (salt2Lab.stirCooldown > 0) {
           btnDecant.textContent = '⏳ 等待沉淀重新落底…';
-        } else if (salt2Lab.holdingDecant) {
-          btnDecant.textContent = '💧 正在平稳导流…（松手稳流）';
+        } else if (isFlowing) {
+          btnDecant.textContent = `💧 正在平稳导流…（${salt2Lab.scoopCount}/4）`;
         } else {
-          btnDecant.textContent = '🧺 按住平稳撇取清液';
+          btnDecant.textContent = `🥄 轻舀一勺清液（${salt2Lab.scoopCount}/4）`;
         }
       }
 
@@ -559,7 +556,7 @@
       }
 
       const faces = [];
-      function addBox(x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha = 1, stroke = null, layer = 1, texType = null) {
+      function addBox(x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha = 1, stroke = null, layer = 1, texType = null, useBoxDepth = false) {
         const p000 = proj(x, y, z);
         const p100 = proj(x + bw, y, z);
         const p010 = proj(x, y + bh, z);
@@ -570,11 +567,12 @@
         const p111 = proj(x + bw, y + bh, z + bd);
 
         const seed = Math.round(x * 31 + y * 17 + z * 13);
+        const boxCenterD = useBoxDepth ? proj(x + bw * 0.5, y + bh * 0.5, z + bd * 0.5).d : null;
         const pushFace = (pts, col, shade, faceId) => {
           // Canvas 2D Y 轴向下，背面剔除统一为 cross <= 0
           const cross = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) - (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
           if (cross <= 0) return;
-          const depth = (pts[0].d + pts[1].d + pts[2].d + pts[3].d) * 0.25;
+          const depth = useBoxDepth ? boxCenterD : (pts[0].d + pts[1].d + pts[2].d + pts[3].d) * 0.25;
           faces.push({ pts, col, alpha, stroke, depth, layer, texType, shade, seed: seed + faceId * 97 });
         };
 
@@ -676,11 +674,12 @@
       // 4. 导流竹管 + 活动木塞（连接左侧反应缸与右侧陶罐）
       addBox(vx + rHalf - 0.08, 2.48, vz - 0.24, 2.28, 0.36, 0.48, '#8fa356', '#6b7e3c', '#7d9048', 1, 'rgba(36,48,18,0.34)', 1, 'wood');
       // 活动木塞：按住撇清时抬起
-      const stopperY = salt2Lab.holdingDecant ? 3.16 : 2.74;
+      const isDecantFlowing = salt2Lab.decantAnimLeft > 0 && salt2Lab.stirCooldown <= 0;
+      const stopperY = isDecantFlowing ? 3.16 : 2.74;
       addBox(vx + rHalf + 0.35, stopperY, vz - 0.20, 0.36, 0.55, 0.40, '#c99352', '#9e6d36', '#b38044', 1, 'rgba(50,30,10,0.38)', 2, 'wood');
 
       // 撇清时的流动清液水柱与液滴
-      if (salt2Lab.holdingDecant && salt2Lab.stirCooldown <= 0) {
+      if (isDecantFlowing) {
         addBox(vx + rHalf, 2.66, vz - 0.14, 2.24, 0.14, 0.28, '#79e4d4', '#55c6b6', '#65d5c5', 0.88, null, 2);
         addBox(vx + rHalf + 2.08, 1.15, vz - 0.14, 0.22, 1.55, 0.24, '#79e4d4', '#55c6b6', '#65d5c5', 0.85, null, 2);
       }
@@ -718,8 +717,10 @@
       if (typeof addVoxelProtagonist === 'function') {
         const curAct = ts < salt2Lab.heroActUntil
           ? salt2Lab.heroAction
-          : (salt2Lab.passed ? 'happy' : (salt2Lab.holdingDecant ? 'work' : 'idle'));
-        addVoxelProtagonist(addBox, 4.35, 0.0, 1.15, ts, { walking: false, action: curAct });
+          : (salt2Lab.passed ? 'happy' : (isDecantFlowing ? 'work' : 'idle'));
+        const addHeroBox = (x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha = 1, stroke = null, layer = 1) =>
+          addBox(x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha, stroke, layer, null, true);
+        addVoxelProtagonist(addHeroBox, 4.35, 0.0, 1.15, ts, { walking: false, action: curAct });
       }
 
       // 3 层画家算法排序绘制
@@ -789,38 +790,43 @@
         salt2Lab.flocs.splice(0, salt2Lab.flocs.length - 64);
       }
 
-      // 搅浑冷却计时
+      // 搅浑冷却 & 轻点分次撇清动画
       let uiDirty = false;
       if (salt2Lab.stirCooldown > 0) {
         salt2Lab.stirCooldown = Math.max(0, salt2Lab.stirCooldown - dt);
         salt2Lab.turbulence = Math.max(0, salt2Lab.turbulence - 0.58 * dt);
         uiDirty = true;
-      } else if (salt2Lab.holdingDecant && !salt2Lab.passed && !salt2Lab.overdosed) {
-        // 按住平稳撇清
-        salt2Lab.decantProg = Math.min(1, salt2Lab.decantProg + 0.22 * dt);
-        salt2Lab.turbulence = Math.min(1, salt2Lab.turbulence + 0.44 * dt);
-        uiDirty = true;
-
-        // 生成竹管清液飞溅粒子
-        if (Math.random() < 0.55) {
-          salt2Lab.chuteDrops.push({
-            x: 1.25 + (Math.random() - 0.5) * 0.28,
-            y: 2.55,
-            z: -0.2 + (Math.random() - 0.5) * 0.24,
-            vy: 3.4 + Math.random() * 1.2,
-            s: 0.16 + Math.random() * 0.07
-          });
+      } else {
+        // 扰动度平时按 48%/秒 平稳回落
+        if (salt2Lab.turbulence > 0) {
+          salt2Lab.turbulence = Math.max(0, salt2Lab.turbulence - 0.48 * dt);
+          uiDirty = true;
         }
+        if (salt2Lab.decantAnimLeft > 0 && !salt2Lab.passed && !salt2Lab.overdosed) {
+          const prevAnim = salt2Lab.decantAnimLeft;
+          salt2Lab.decantAnimLeft = Math.max(0, salt2Lab.decantAnimLeft - dt);
+          const remain = Math.max(0, salt2Lab.decantTarget - salt2Lab.decantProg);
+          const rate = prevAnim > 0 ? (remain / prevAnim) : remain;
+          salt2Lab.decantProg = salt2Lab.decantAnimLeft <= 0
+            ? salt2Lab.decantTarget
+            : Math.min(salt2Lab.decantTarget, salt2Lab.decantProg + rate * dt);
+          uiDirty = true;
 
-        if (salt2Lab.turbulence >= 1) {
-          triggerSalt2StirUp();
-        } else if (salt2Lab.decantProg >= 1) {
-          finishSalt2Pass();
+          // 生成竹管清液飞溅粒子
+          if (Math.random() < 0.55) {
+            salt2Lab.chuteDrops.push({
+              x: 1.25 + (Math.random() - 0.5) * 0.28,
+              y: 2.55,
+              z: -0.2 + (Math.random() - 0.5) * 0.24,
+              vy: 3.4 + Math.random() * 1.2,
+              s: 0.16 + Math.random() * 0.07
+            });
+          }
+
+          if (salt2Lab.decantProg >= 0.999) {
+            finishSalt2Pass();
+          }
         }
-      } else if (salt2Lab.turbulence > 0) {
-        // 松手后扰动迅速回落
-        salt2Lab.turbulence = Math.max(0, salt2Lab.turbulence - 0.68 * dt);
-        uiDirty = true;
       }
 
       salt2Lab.chuteDrops.forEach(dr => { dr.y -= dr.vy * dt; });

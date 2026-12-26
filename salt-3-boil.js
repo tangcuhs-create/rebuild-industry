@@ -520,7 +520,7 @@
       }
 
       const faces = [];
-      function addBox(x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha = 1, stroke = null, layer = 1, texType = null) {
+      function addBox(x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha = 1, stroke = null, layer = 1, texType = null, useBoxDepth = false) {
         const p000 = proj(x, y, z);
         const p100 = proj(x + bw, y, z);
         const p010 = proj(x, y + bh, z);
@@ -531,11 +531,12 @@
         const p111 = proj(x + bw, y + bh, z + bd);
 
         const seed = Math.round(x * 31 + y * 17 + z * 13);
+        const boxCenterD = useBoxDepth ? proj(x + bw * 0.5, y + bh * 0.5, z + bd * 0.5).d : null;
         const pushFace = (pts, col, shade, faceId) => {
           // Canvas 2D Y 轴向下，背面剔除统一为 cross <= 0
           const cross = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) - (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
           if (cross <= 0) return;
-          const depth = (pts[0].d + pts[1].d + pts[2].d + pts[3].d) * 0.25;
+          const depth = useBoxDepth ? boxCenterD : (pts[0].d + pts[1].d + pts[2].d + pts[3].d) * 0.25;
           faces.push({ pts, col, alpha, stroke, depth, layer, texType, shade, seed: seed + faceId * 97 });
         };
 
@@ -680,7 +681,9 @@
         const curAct = ts < salt3Lab.heroActUntil
           ? salt3Lab.heroAction
           : (salt3Lab.passed ? 'happy' : (salt3Lab.overheated ? 'panic' : 'idle'));
-        addVoxelProtagonist(addBox, 4.35, 0.0, 1.15, ts, { walking: false, action: curAct });
+        const addHeroBox = (x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha = 1, stroke = null, layer = 1) =>
+          addBox(x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha, stroke, layer, null, true);
+        addVoxelProtagonist(addHeroBox, 4.35, 0.0, 1.15, ts, { walking: false, action: curAct });
       }
 
       // 3 层画家算法绘制

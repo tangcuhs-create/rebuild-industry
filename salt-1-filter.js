@@ -648,7 +648,7 @@
       }
 
       const faces = [];
-      function addBox(x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha = 1, stroke = null, layer = 1, texType = null) {
+      function addBox(x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha = 1, stroke = null, layer = 1, texType = null, useBoxDepth = false) {
         const p000 = proj(x, y, z);
         const p100 = proj(x + bw, y, z);
         const p010 = proj(x, y + bh, z);
@@ -658,11 +658,12 @@
         const p011 = proj(x, y + bh, z + bd);
         const p111 = proj(x + bw, y + bh, z + bd);
         const seed = Math.round(x * 13 + y * 29 + z * 43 + bw * 7);
+        const boxCenterD = useBoxDepth ? proj(x + bw * 0.5, y + bh * 0.5, z + bd * 0.5).d : null;
 
         const pushFace = (pts, color, shade) => {
           const cross = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) - (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
           if (cross <= 0) return;
-          const depth = (pts[0].d + pts[1].d + pts[2].d + pts[3].d) * 0.25;
+          const depth = useBoxDepth ? boxCenterD : (pts[0].d + pts[1].d + pts[2].d + pts[3].d) * 0.25;
           faces.push({ pts, color, alpha, stroke, depth, layer, texType, seed, shade });
         };
 
@@ -798,7 +799,9 @@
       // 4. 3D 方块主角（站在过滤塔右侧，做出 idle / work / happy / panic 动作）
       if (typeof addVoxelProtagonist === 'function') {
         const curAct = ts < salt1Lab.heroActUntil ? salt1Lab.heroAction : (salt1Lab.passed ? 'happy' : 'idle');
-        addVoxelProtagonist(addBox, 4.3, 0.0, 0.8, ts, { walking: false, action: curAct });
+        const addHeroBox = (x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha = 1, stroke = null, layer = 1) =>
+          addBox(x, y, z, bw, bh, bd, cTop, cLeft, cRight, alpha, stroke, layer, null, true);
+        addVoxelProtagonist(addHeroBox, 4.3, 0.0, 0.8, ts, { walking: false, action: curAct });
       }
 
       // 3 层画家算法绘制

@@ -383,6 +383,10 @@
       const prereqBtn = document.getElementById('btn-map-go-prereq');
       if (prereqBtn) {
         prereqBtn.addEventListener('click', () => {
+          worldMapState.mobileSheetOpen = false;
+          panel.classList.remove('is-mobile-open');
+          const backdrop = document.getElementById('map-mobile-backdrop');
+          if (backdrop) backdrop.classList.add('hidden');
           selectWorldMapNode('salt', false);
           goToStage(4);
         });

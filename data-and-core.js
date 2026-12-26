@@ -55,7 +55,7 @@
         callout: '读数防坑提醒：用简易铅垂象限仪瞄准北极星时，注意区分地平仰角 φ 与天顶余角 (90° - φ)，别把 35° 读成 55°！'
       },
       salt: {
-        tag: 'DAY 02 PREVIEW // 化学线预告',
+        tag: 'STAGE 01 // 化学工程原理',
         title: '精盐提纯：为什么海水直接晒干不能吃？',
         paragraphs: [
           '海盐或井卤直接蒸发，除了氯化钠还会混入大量氯化镁与硫酸镁（苦卤）。不除苦卤的粗盐不仅苦涩难咽、极易吸潮结块，长期食用还会引发腹泻与电解质紊乱。',
@@ -74,13 +74,13 @@
         callout: '工业链意义：P1（度量衡）+ P2（双动风箱）打通了物理高温门槛，下一站就能理直气壮地烧制透明玻璃与蒸馏器（C3）！'
       },
       ors: {
-        tag: 'DAY 03 PREVIEW // 药学线预告',
+        tag: 'SIDE 01 // 药学与生理学原理',
         title: '口服补液盐 (ORS)：穿越者性价比最高的救命药',
         paragraphs: [
           '古代急性腹泻与霍乱致死率极高，死因往往不是细菌本身，而是剧烈脱水与电解质衰竭。',
           '利用小肠黏膜的「钠-葡萄糖协同转运机制」，只要在 1 升煮沸放凉的洁净开水中，精准溶入精盐（约 3.5g）与蔗糖/葡萄糖（约 20g），就能绕开受损通道高速吸收水分。'
         ],
-        callout: '注意渗透压红线：盐糖比例配太浓反而会变成高渗液加重腹泻！在即将推出的 Day 3 关卡里，你将亲手在急诊台完成配液校准。'
+        callout: '注意渗透压红线：盐糖比例配太浓反而会变成高渗液加重腹泻！在支线 1「ORS 急诊台」中，你可以亲手完成煮沸灭菌与渗透压配液校准。'
       }
     };
 
@@ -182,7 +182,7 @@
         app.mapStars.tutorial = Math.max(Number(app.mapStars.tutorial || 0), 1);
       }
       if (app.stage4Passed) {
-        app.mapStars.salt = Math.max(Number(app.mapStars.salt || 0), 3);
+        app.mapStars.salt = Math.max(Number(app.mapStars.salt || 0), 1);
       }
       if (app.stage5Passed) {
         app.mapStars.ors = Math.max(Number(app.mapStars.ors || 0), 3);
@@ -568,8 +568,14 @@
 
       if (targetStage === 1) renderLandingStage();
       if (targetStage === 'map' && typeof renderWorldMap === 'function') renderWorldMap();
-      if (targetStage === 2) requestAnimationFrame(() => resizeShadowCanvas());
-      if (targetStage === 3) requestAnimationFrame(() => resizeStarCanvas());
+      if (targetStage === 2) {
+        if (typeof sh !== 'undefined' && sh.submitted && typeof initShadowRound === 'function') initShadowRound();
+        requestAnimationFrame(() => resizeShadowCanvas());
+      }
+      if (targetStage === 3) {
+        if (typeof st !== 'undefined' && st.submitted && typeof initStarRound === 'function') initStarRound();
+        requestAnimationFrame(() => resizeStarCanvas());
+      }
       if (targetStage === 4) requestAnimationFrame(() => enterSaltLab());
       if (targetStage === 5) requestAnimationFrame(() => enterOrsLab());
       if (targetStage === 'glass') {

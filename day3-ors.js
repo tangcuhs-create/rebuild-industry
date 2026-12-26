@@ -102,15 +102,25 @@
       window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
       window.addEventListener('mouseup', endDrag);
       orsCanvas.addEventListener('touchstart', e => {
-        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
+        if (e.touches.length === 1) {
+          e.preventDefault();
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
       orsCanvas.addEventListener('touchmove', e => {
-        if (e.touches.length === 1 && orsLab.dragging) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
+        if (e.touches.length === 1 && orsLab.dragging) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
       orsCanvas.addEventListener('touchend', endDrag);
     })();
 
     function enterOrsLab() {
+      if (orsLab.ended) {
+        hideOrsFeedback();
+        initOrsLab(true);
+      }
       resizeOrsCanvas();
       updateOrsUI();
       if (!orsLab.rafId) {

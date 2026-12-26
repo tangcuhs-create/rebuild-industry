@@ -238,7 +238,7 @@
     function handleImgFallback(imgEl, placeholderKey) {
       const exts = ['.webp', '.jpg', '.jpeg', '.png', '.jpg.webp'];
       const step = Number(imgEl.dataset.fbStep || 0);
-      const base = imgEl.dataset.basePath || (imgEl.getAttribute('src') || '').replace(/\.(webp|jpg|png)$/i, '');
+      const base = imgEl.dataset.basePath || (imgEl.getAttribute('src') || '').replace(/\.(webp|jpg|jpeg|png)$/i, '');
       imgEl.dataset.basePath = base;
       if (base && step + 1 < exts.length) {
         imgEl.dataset.fbStep = String(step + 1);
@@ -749,39 +749,36 @@
       goToStage(stageNum);
     }
 
-    // Day 02 顶部三步骤条在调试模式下支持一键秒切任意一步
+    // 第 1 关顶部三步骤条在调试模式下支持一键秒切任意子关并重置状态
     document.querySelectorAll('#salt-steps .lab-step').forEach(el => {
       el.addEventListener('click', () => {
         if (!app.devMode) return;
         const targetStep = Number(el.dataset.sstep);
         hideSaltFeedback();
         saltLab.step = targetStep;
-        saltLab.filtering = false;
         saltLab.ended = false;
         saltLab.failedType = null;
         if (targetStep === 1) {
           saltLab.mud = 100;
-          saltLab.filterProg = 0;
           saltLab.ashCount = 0;
           saltLab.mgLevel = 95;
-          saltLab.flocs = [];
+          saltLab.evap = 0;
+          if (typeof initSalt1Lab === 'function') initSalt1Lab();
         } else if (targetStep === 2) {
           saltLab.mud = 0;
-          saltLab.filterProg = 1;
           saltLab.ashCount = 0;
           saltLab.mgLevel = 95;
-          saltLab.flocs = [];
+          saltLab.evap = 0;
+          if (typeof initSalt2Lab === 'function') initSalt2Lab();
         } else if (targetStep === 3) {
           saltLab.mud = 0;
-          saltLab.filterProg = 1;
           saltLab.ashCount = 4;
           saltLab.mgLevel = 10;
-          saltLab.fire = 0;
           saltLab.evap = 0;
-          saltLab.crystals = [];
+          if (typeof initSalt3Lab === 'function') initSalt3Lab();
         }
         updateSaltUI();
-        showDevToast(`🔧 已直达 Day 02 步骤 ${targetStep}`);
+        showDevToast(`🔧 已直达精盐提纯 1-${targetStep}`);
       });
     });
 
