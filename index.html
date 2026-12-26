@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>穿越者生存手记 · 从零重启工业革命</title>
-  <link rel="stylesheet" href="./style.css?v=salt14" />
+  <link rel="stylesheet" href="./style.css?v=glass22" />
 </head>
 <body class="is-prologue-active">
 
@@ -755,6 +755,48 @@
       </div>
     </section>
 
+
+    <!-- ==================== STAGE-GLASS · 第 2 关：烧制玻璃实验室 ==================== -->
+    <section id="stage-glass" class="stage-screen hidden" aria-label="烧制玻璃实验室">
+      <div class="stage-tag" style="color: var(--amber);">STAGE 02 · SILICATE LAB // 透明钠钙玻璃烧制</div>
+      <h2 class="stage-title">别拿河沙进土窑：<em>烧出第一块透明玻璃</em></h2>
+      <p class="stage-prompt">
+        普通河沙含铁发绿、纯石英砂 1700℃ 烧不化、缺石灰石一碰水就溶。按顺序<strong>原料配比 → 高温熔融 → 阶梯退火</strong>，拆穿短剧“随手烧玻璃”神话。
+      </p>
+
+      <div class="lab-card">
+        <div class="lab-steps" id="glass-steps">
+          <span class="lab-step is-now" data-gstep="1">2-1 原料配比</span>
+          <span class="lab-step" data-gstep="2">2-2 高温熔融</span>
+          <span class="lab-step" data-gstep="3">2-3 阶梯退火</span>
+        </div>
+
+        <!-- ===== 子关卡 2-1：原料甄选与配比（glass-1-mix.js 接管） ===== -->
+        <div id="glass1-stage-wrap" class="glass1-stage-wrap">
+          <div class="salt-canvas-wrap glass1-canvas-wrap" style="min-height:320px; max-height:380px; cursor:grab;">
+            <canvas id="glass1-canvas"></canvas>
+            <div class="salt-stage-banner mono">STAGE 2-1 // 3D 玻璃配料工作台</div>
+            <div class="salt1-progress-pill mono" id="glass1-scoop-pill">已投料 0/5 勺</div>
+            <div class="salt-hint-pill" id="glass1-canvas-hint">可拖动 360° 旋转视角 · 点击下方原料向坩埚加料（满 5 勺为一锅）</div>
+          </div>
+
+          <div class="glass1-ratio-bar">
+            <span class="salt-dose-pill" id="glass1-ratio-pill">当前配比：空坩埚（共需 5 勺）</span>
+          </div>
+
+          <div class="glass1-material-grid" id="glass1-material-grid" aria-label="玻璃原料选择区"></div>
+
+          <div class="glass1-actions">
+            <button type="button" class="cta-btn" id="btn-glass1-verify" style="padding:10px 22px; font-size:13.5px;" disabled>🧪 核验配料 · 准备入窑（还差 5 勺）</button>
+            <button type="button" class="ghost-btn" id="btn-glass1-undo" disabled>↺ 撤销一勺</button>
+            <button type="button" class="ghost-btn" id="btn-glass1-clear" disabled>🗑 清空重配</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="glass-feedback" class="result-banner hidden" style="max-width:680px; margin-top:14px;"></div>
+    </section>
+
     <!-- ==================== STAGE 4 · 通关总览 & 下一章预告 ==================== -->
     <section id="stage-4" class="stage-screen hidden">
       <div class="stage-tag" style="color: var(--emerald);">STAGE 00 COMPLETE // 工业起点已建立</div>
@@ -915,16 +957,17 @@
   <!-- =========================================================================
        核心 JavaScript（单文件自包含 · 保留全部原有数据、画布、科技树与存档逻辑）
   ========================================================================= -->
-  <script src="./data-and-core.js?v=salt14"></script>
-  <script src="./day1-stages.js?v=salt14"></script>
-  <script src="./voxel-hero.js?v=salt14"></script>
-  <script src="./salt-1-filter.js?v=salt14"></script>
-  <script src="./salt-2-ash.js?v=salt14"></script>
-  <script src="./salt-3-boil.js?v=salt14"></script>
-  <script src="./day2-salt.js?v=salt14"></script>
-  <script src="./day3-ors.js?v=salt14"></script>
-  <script src="./day4-bellows.js?v=salt14"></script>
-  <script src="./world-map.js?v=salt14"></script>
-  <script src="./tree-and-prologue.js?v=salt14"></script>
+  <script src="./data-and-core.js?v=glass22"></script>
+  <script src="./day1-stages.js?v=glass22"></script>
+  <script src="./voxel-hero.js?v=glass22"></script>
+  <script src="./salt-1-filter.js?v=glass22"></script>
+  <script src="./salt-2-ash.js?v=glass22"></script>
+  <script src="./salt-3-boil.js?v=glass22"></script>
+  <script src="./day2-salt.js?v=glass22"></script>
+  <script src="./day3-ors.js?v=glass22"></script>
+  <script src="./day4-bellows.js?v=glass22"></script>
+  <script src="./glass-1-mix.js?v=glass22"></script>
+  <script src="./world-map.js?v=glass22"></script>
+  <script src="./tree-and-prologue.js?v=glass22"></script>
 </body>
 </html>

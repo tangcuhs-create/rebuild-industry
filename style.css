@@ -2509,7 +2509,9 @@
     #salt-canvas,
     #salt1-canvas,
     #salt2-canvas,
-    #salt3-canvas {
+    #salt3-canvas,
+    #ors-canvas,
+    #glass1-canvas {
       width: 100%;
       height: 100%;
       display: block;
@@ -3862,5 +3864,127 @@
         bottom: 42px;
         right: 8px;
         width: 40px;
+      }
+    }
+
+    /* =========================================================================
+       16. 第 2 关子关卡 2-1 原料甄选与配比（#stage-glass / #glass1-stage-wrap）
+    ========================================================================= */
+    .glass1-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .glass1-canvas-wrap {
+      touch-action: none;
+      min-height: 320px;
+      max-height: 380px;
+    }
+
+    .glass1-ratio-bar {
+      display: flex;
+      justify-content: center;
+    }
+
+    .glass1-material-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .glass1-mat-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(11, 22, 36, 0.78);
+      border: 1px solid rgba(214, 171, 98, 0.28);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .glass1-mat-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(235, 193, 114, 0.78);
+      background: rgba(18, 34, 54, 0.9);
+    }
+
+    .glass1-mat-card.has-count {
+      border-color: rgba(94, 203, 184, 0.65);
+      background: rgba(14, 34, 48, 0.88);
+    }
+
+    .glass1-mat-card:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .glass1-mat-icon {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #0b1624;
+      display: grid;
+      place-items: center;
+    }
+
+    .glass1-mat-icon svg {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    .glass1-mat-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .glass1-mat-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .glass1-mat-badge {
+      font-style: normal;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(94, 203, 184, 0.22);
+      color: #7eead6;
+    }
+
+    .glass1-mat-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    .glass1-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .glass1-canvas-wrap {
+        aspect-ratio: 4 / 3;
+        min-height: 240px;
+        max-height: 320px;
+      }
+      .glass1-material-grid {
+        grid-template-columns: 1fr;
       }
     }
