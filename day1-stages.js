@@ -293,9 +293,12 @@
       const cosP = Math.cos(pitch);
       const sinP = Math.sin(pitch);
       const R3 = 7.4; // 归一化半径 1.0 对应的 3D 世界半径
-      const scale = Math.min(w, h) * 0.044;
+      const safe = typeof getFull3DSafeBox === 'function'
+        ? getFull3DSafeBox(w, h)
+        : { safeH: h, safeCy: h * 0.54 };
+      const scale = Math.min(Math.min(w, safe.safeH) * 0.048, 34);
       const ox = w * 0.5;
-      const oy = h * 0.56;
+      const oy = safe.safeCy + safe.safeH * 0.04;
       const proj = (wx, wy, wz) => {
         const ry = wy * cosP - wz * sinP;
         const rz = wy * sinP + wz * cosP;

@@ -400,9 +400,12 @@
 
       const cosY = Math.cos(glass2Lab.camYaw), sinY = Math.sin(glass2Lab.camYaw);
       const cosP = Math.cos(glass2Lab.camPitch), sinP = Math.sin(glass2Lab.camPitch);
-      const scale = w < 480 ? Math.min(w / 15.8, h / 13.8) : Math.min(w / 20.5, h / 15.8);
+      const safe = typeof getFull3DSafeBox === 'function'
+        ? getFull3DSafeBox(w, h)
+        : { safeH: h, safeCy: h * 0.49 };
+      const scale = Math.min(Math.min(w / 17.5, safe.safeH / 13.5), 42);
       const cx = w * 0.50;
-      const cy = h * 0.49;
+      const cy = safe.safeCy;
       const camX = 0.0, camY = 2.4, camZ = 0;
 
       function proj(x, y, z) {

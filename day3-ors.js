@@ -460,10 +460,13 @@
       const sinY = Math.sin(orsLab.camYaw);
       const cosP = Math.cos(orsLab.camPitch);
       const sinP = Math.sin(orsLab.camPitch);
+      const safe = typeof getFull3DSafeBox === 'function'
+        ? getFull3DSafeBox(w, h)
+        : { safeH: h, safeCy: h * 0.55 };
       const mobileOverviewBoost = (w < 480 && orsLab.overviewMode) ? 1.12 : 1.0;
-      const scale = Math.min(w, h) * 0.060 * orsLab.camZoom * mobileOverviewBoost;
+      const scale = Math.min(Math.min(w * 0.056, safe.safeH * 0.074) * orsLab.camZoom * mobileOverviewBoost, 38);
       const ox = w * 0.5;
-      const oy = h * (orsLab.overviewMode ? 0.57 : 0.60);
+      const oy = safe.safeCy + safe.safeH * (orsLab.overviewMode ? 0.05 : 0.08);
 
       const proj = (wx, wy, wz) => {
         const dx = wx - orsLab.camX;

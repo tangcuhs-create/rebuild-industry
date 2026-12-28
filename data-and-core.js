@@ -561,6 +561,8 @@
 
       document.body.classList.toggle('is-landing-active', targetStage === 1 && !prologue.active);
       document.body.classList.toggle('is-map-active', targetStage === 'map' && !prologue.active);
+      const isFull3d = (targetStage === 2 || targetStage === 4 || targetStage === 5 || targetStage === 'glass') && !prologue.active;
+      document.body.classList.toggle('is-full3d-active', isFull3d);
 
       updateStepper();
       kickGears(14);
@@ -643,3 +645,43 @@
       });
     });
 
+
+
+    /* =====================================================================
+       全屏 3D 安全视窗构图辅助 & 窗口/横竖屏同步缩放（?v=full3d1）
+       ===================================================================== */
+    function getFull3DSafeBox(w, h) {
+      const isMob = w < 640;
+      const topPad = isMob ? 142 : 138;
+      const botPad = isMob ? 192 : 158;
+      const safeH = Math.max(220, h - topPad - botPad);
+      const safeCy = topPad + safeH * 0.50;
+      return { isMob, topPad, botPad, safeH, safeCy };
+    }
+
+    function resizeActive3DStage() {
+      if (typeof app === 'undefined') return;
+      if (app.stage === 2 && typeof resizeShadowCanvas === 'function') {
+        resizeShadowCanvas();
+      } else if (app.stage === 4) {
+        const s = typeof saltLab !== 'undefined' ? saltLab.step : 1;
+        if (s === 1 && typeof resizeSalt1Canvas === 'function') resizeSalt1Canvas();
+        else if (s === 2 && typeof resizeSalt2Canvas === 'function') resizeSalt2Canvas();
+        else if (s === 3 && typeof resizeSalt3Canvas === 'function') resizeSalt3Canvas();
+      } else if (app.stage === 5 && typeof resizeOrsCanvas === 'function') {
+        resizeOrsCanvas();
+      } else if (app.stage === 'glass') {
+        const gs = typeof glass1Lab !== 'undefined' ? glass1Lab.step : 1;
+        if (gs === 1 && typeof resizeGlass1Canvas === 'function') resizeGlass1Canvas();
+        else if (gs === 2 && typeof resizeGlass2Canvas === 'function') resizeGlass2Canvas();
+        else if (gs === 3 && typeof resizeGlass3Canvas === 'function') resizeGlass3Canvas();
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(resizeActive3DStage);
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(resizeActive3DStage, 120);
+      setTimeout(resizeActive3DStage, 320);
+    });

@@ -636,9 +636,12 @@
 
       const cosY = Math.cos(salt1Lab.camYaw), sinY = Math.sin(salt1Lab.camYaw);
       const cosP = Math.cos(salt1Lab.camPitch), sinP = Math.sin(salt1Lab.camPitch);
-      const scale = w < 480 ? Math.min(w / 15.6, h / 13.0) : Math.min(w / 20.0, h / 14.2);
-      const cx = w * 0.54;
-      const cy = h * 0.53;
+      const safe = typeof getFull3DSafeBox === 'function'
+        ? getFull3DSafeBox(w, h)
+        : { safeH: h, safeCy: h * 0.53 };
+      const scale = Math.min(Math.min(w / 16.8, safe.safeH / 12.6), 44);
+      const cx = w * 0.53;
+      const cy = safe.safeCy + safe.safeH * 0.03;
       const camX = 1.1, camY = 4.4, camZ = 0;
 
       function proj(x, y, z) {

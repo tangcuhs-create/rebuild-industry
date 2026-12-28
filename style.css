@@ -4160,3 +4160,291 @@
         padding: 9px 10px;
       }
     }
+
+
+    /* =========================================================================
+       FULL-SCREEN 3D STAGE + FLOATING GAME HUD (?v=full3d1)
+       仅在 body.is-full3d-active 生效（#stage-2 / #stage-salt / #stage-ors / #stage-glass）
+    ========================================================================= */
+    .hud-bottom-dock {
+      width: 100%;
+    }
+
+    body.is-full3d-active {
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    body.is-full3d-active .corner-gears {
+      opacity: 0.22;
+      transform: scale(0.76);
+      transform-origin: bottom right;
+      pointer-events: none;
+    }
+
+    body.is-full3d-active .stage-screen:not(.hidden) {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      pointer-events: none;
+      z-index: 5;
+      display: block;
+    }
+
+    /* 隐藏冗余长导语与角标，保留清爽游戏感 HUD */
+    body.is-full3d-active .stage-screen > .stage-tag,
+    body.is-full3d-active .stage-screen > .stage-title,
+    body.is-full3d-active .stage-screen > .stage-prompt,
+    body.is-full3d-active .salt-stage-banner {
+      display: none !important;
+    }
+
+    body.is-full3d-active .lab-card,
+    body.is-full3d-active .game-stage-card,
+    body.is-full3d-active .salt1-stage-wrap,
+    body.is-full3d-active .salt2-stage-wrap,
+    body.is-full3d-active .salt3-stage-wrap,
+    body.is-full3d-active .glass1-stage-wrap,
+    body.is-full3d-active .glass2-stage-wrap,
+    body.is-full3d-active .glass3-stage-wrap {
+      position: static;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      pointer-events: none;
+    }
+
+    /* 1. 全屏 3D 画布背景层 (z-index: 1) */
+    body.is-full3d-active .salt-canvas-wrap,
+    body.is-full3d-active #stage-2 .canvas-frame {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      min-height: 100dvh !important;
+      max-height: none !important;
+      max-width: none !important;
+      aspect-ratio: auto !important;
+      border: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      z-index: 1 !important;
+      pointer-events: auto !important;
+      box-shadow: none !important;
+    }
+
+    /* 2. 顶部悬浮状态栏 (z-index: 20~22) */
+    body.is-full3d-active #shadow-step-pill {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(680px, calc(100vw - 24px));
+      z-index: 22;
+      background: rgba(9, 17, 27, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(214, 171, 98, 0.28);
+      border-radius: 14px;
+      padding: 9px 14px;
+      pointer-events: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    body.is-full3d-active .lab-steps {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(720px, calc(100vw - 20px));
+      z-index: 22;
+      margin: 0;
+      padding: 6px 10px;
+      background: rgba(9, 17, 27, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(214, 171, 98, 0.26);
+      border-radius: 14px 14px 0 0;
+      pointer-events: auto;
+    }
+
+    body.is-full3d-active .salt-telemetry,
+    body.is-full3d-active .glass2-meters,
+    body.is-full3d-active .glass3-meters,
+    body.is-full3d-active .glass1-ratio-bar {
+      position: fixed;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(720px, calc(100vw - 20px));
+      z-index: 21;
+      margin: 0;
+      padding: 6px 10px 8px;
+      background: rgba(9, 17, 27, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(214, 171, 98, 0.22);
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      pointer-events: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    body.is-full3d-active .salt-telemetry .salt-meter,
+    body.is-full3d-active .glass2-meters .salt2-meter,
+    body.is-full3d-active .glass3-meters .salt2-meter {
+      background: rgba(16, 28, 42, 0.55);
+      padding: 5px 8px;
+    }
+    body.is-full3d-active .glass1-ratio-bar {
+      display: flex;
+      justify-content: center;
+      padding: 5px 10px 7px;
+    }
+
+    /* 3. 底部悬浮操作坞 (z-index: 20) */
+    body.is-full3d-active .hud-bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(760px, 100%);
+      z-index: 20;
+      background: rgba(9, 17, 27, 0.80);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(214, 171, 98, 0.28);
+      border-bottom: none;
+      border-radius: 18px 18px 0 0;
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.38);
+    }
+    body.is-full3d-active .hud-bottom-dock .salt-ctrl-panel,
+    body.is-full3d-active .hud-bottom-dock .salt2-phase-b {
+      margin: 0;
+      padding: 8px 10px;
+      background: rgba(14, 25, 38, 0.65);
+    }
+    body.is-full3d-active .hud-bottom-dock .salt1-material-grid,
+    body.is-full3d-active .hud-bottom-dock .glass1-material-grid {
+      margin: 0;
+    }
+    body.is-full3d-active .hud-bottom-dock .salt1-actions,
+    body.is-full3d-active .hud-bottom-dock .salt2-phase-row,
+    body.is-full3d-active .hud-bottom-dock .salt3-fire-row,
+    body.is-full3d-active .hud-bottom-dock .salt3-actions,
+    body.is-full3d-active .hud-bottom-dock .glass1-actions,
+    body.is-full3d-active .hud-bottom-dock .glass2-actions,
+    body.is-full3d-active .hud-bottom-dock .glass3-actions {
+      margin: 0;
+    }
+
+    /* 4. 画布内附属浮层安全避让 */
+    body.is-full3d-active .salt1-progress-pill,
+    body.is-full3d-active #btn-ors-cam-mode {
+      top: 152px !important;
+      right: 14px !important;
+      z-index: 15;
+    }
+    body.is-full3d-active #salt1-slot-guide,
+    body.is-full3d-active .salt1-slot-guide {
+      top: 152px !important;
+      left: 14px !important;
+      z-index: 15;
+    }
+    body.is-full3d-active .salt3-gauge {
+      top: 156px !important;
+      bottom: 162px !important;
+      right: 14px !important;
+      z-index: 15;
+    }
+    body.is-full3d-active .salt-hint-pill {
+      bottom: 164px !important;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    /* 5. 通关 / 翻车反馈卡悬浮在操作坞正上方 (z-index: 35) */
+    body.is-full3d-active .result-banner:not(.hidden) {
+      position: fixed !important;
+      left: 50% !important;
+      bottom: 170px !important;
+      transform: translateX(-50%) !important;
+      width: min(640px, calc(100vw - 24px)) !important;
+      max-width: none !important;
+      max-height: 44dvh;
+      overflow-y: auto;
+      margin: 0 !important;
+      z-index: 35 !important;
+      pointer-events: auto !important;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 移动端全屏 3D 紧凑收口 (<= 640px) */
+    @media (max-width: 640px) {
+      body.is-full3d-active .corner-gears {
+        display: none !important;
+      }
+      body.is-full3d-active .lab-steps {
+        top: 52px;
+        width: calc(100vw - 14px);
+        padding: 4px 6px;
+      }
+      body.is-full3d-active .lab-step {
+        font-size: 11px;
+        padding: 4px 6px;
+      }
+      body.is-full3d-active .salt-telemetry,
+      body.is-full3d-active .glass2-meters,
+      body.is-full3d-active .glass3-meters,
+      body.is-full3d-active .glass1-ratio-bar {
+        top: 86px;
+        width: calc(100vw - 14px);
+        padding: 4px 6px 6px;
+      }
+      body.is-full3d-active .hud-bottom-dock {
+        padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+        gap: 6px;
+        max-height: 220px;
+        overflow-y: auto;
+      }
+      body.is-full3d-active .hud-bottom-dock .salt1-mat-card,
+      body.is-full3d-active .hud-bottom-dock .glass1-mat-card {
+        padding: 6px 8px;
+      }
+      body.is-full3d-active .salt1-progress-pill,
+      body.is-full3d-active #btn-ors-cam-mode {
+        top: 142px !important;
+        right: 8px !important;
+      }
+      body.is-full3d-active #salt1-slot-guide,
+      body.is-full3d-active .salt1-slot-guide {
+        top: 142px !important;
+        left: 8px !important;
+      }
+      body.is-full3d-active .salt3-gauge {
+        top: 146px !important;
+        bottom: 186px !important;
+        right: 6px !important;
+      }
+      body.is-full3d-active .salt-hint-pill {
+        bottom: 190px !important;
+      }
+      body.is-full3d-active .result-banner:not(.hidden) {
+        bottom: 194px !important;
+        width: calc(100vw - 18px) !important;
+      }
+    }
